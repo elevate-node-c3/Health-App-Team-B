@@ -11,11 +11,7 @@ const generateMessage = (entity: string) => ({
 });
 
 export const MESSAGE = {
-  Category: { ...generateMessage('Category') },
-  Brand: { ...generateMessage('Brand') },
-  Product: { ...generateMessage('Product') },
   User: { ...generateMessage('User') },
   Customer: { ...generateMessage('Customer') },
-  Coupon: { ...generateMessage('Coupon') },
-  Cart: { ...generateMessage('Cart') },
+  Admin: { ...generateMessage('Admin') },
 };
