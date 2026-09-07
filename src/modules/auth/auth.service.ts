@@ -5,7 +5,6 @@ import { TokenService } from '@modules/token/token.service';
 import { Customer, CustomerRepository } from '@models/index';
 import { sendMail } from '@common/helpers';
 
-type Meta = { userAgent?: string; ip?: string };
 
 @Injectable()
 export class AuthService {
@@ -14,6 +13,13 @@ export class AuthService {
     private readonly customerRepository: CustomerRepository,
     private readonly tokens: TokenService,
   ) {}
+  
+
+  async login(identifier: string, password: string) {
+    const user = await this.validateUser(identifier, password);
+    const refreshToken = await this.tokens.generateRefreshToken(user.id);
+    return { accessToken: this.issueAccessToken(user), refreshToken };
+  }
 
   
   async register(customer: Customer) {
@@ -24,6 +30,9 @@ export class AuthService {
     if (customerExist) {
       throw new ConflictException('User already exists');
     }
+
+    customer.password = await bcrypt.hash(customer.password, 10);
+
     const createdCustomer = await this.customerRepository.create(customer);
 
     await sendMail({
@@ -34,42 +43,39 @@ export class AuthService {
     const { password, otp, otpExpiry, ...customerObj } = JSON.parse(
       JSON.stringify(createdCustomer),
     );
-
+    
     return customerObj as Customer;
   }
+
+  
 
   private issueAccessToken(user: { id: string; role: string; email: string }) {
     return this.tokens.generateAccessToken({ id: user.id, role: user.role, email: user.email });
   }
 
-  async validateUser(email: string, password: string) {
-    const user = await this.users.getOne({ email });
-    if (!user || !(await bcrypt.compare(password, user.password))) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-    return user;
+
+  
+  async validateUser(identifier: string, password: string) {
+    const isEmail = identifier.includes('@');
+
+    const user = isEmail
+      ? await this.users.getOne({ email: identifier })
+      : await this.users.getOne({ number: identifier });
+
+      if (!user || !(await bcrypt.compare(password, user.password))) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+
+      return user;
   }
 
-  async login(email: string, password: string) {
-    const user = await this.validateUser(email, password);
-    const refreshToken = await this.tokens.generateRefreshToken(user.id);
-    return { accessToken: this.issueAccessToken(user), refreshToken };
-  }
+
 
   async refresh(rawRefreshToken: string) {
     const { userId, newRawToken } = await this.tokens.rotateRefreshToken(rawRefreshToken);
     const user = await this.users.getOne({ id: userId });
     if (!user) throw new NotFoundException('User not found');
     return { accessToken: this.issueAccessToken(user), refreshToken: newRawToken };
-  }
-
-  async logout(rawRefreshToken: string) {
-    await this.tokens.revokeRefreshToken(rawRefreshToken);
-  }
-
-  async resetPassword(userId: string, newPassword: string) {
-    await this.users.updateOne({ id: userId }, { password: await bcrypt.hash(newPassword, 10) });
-    await this.tokens.revokeAllForUser(userId);
   }
 
 

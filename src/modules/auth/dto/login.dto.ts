@@ -2,8 +2,10 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 export const LoginSchema = z.object({
-  email: z.email(),
-  password: z.string().min(1).min(6),
+  identifier: z.string({ message: 'Email or phone number is required' }).min(1),
+
+  password: z
+    .string({ message: 'Password is required' })
 });
 
 export class LoginDTO extends createZodDto(LoginSchema) {}

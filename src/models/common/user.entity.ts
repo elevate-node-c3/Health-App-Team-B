@@ -1,3 +1,4 @@
+import { Gender } from '@common/constant/gender.constant';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -6,6 +7,7 @@ import {
   UpdateDateColumn,
   TableInheritance,
 } from 'typeorm';
+
 
 @Entity('users')
 @TableInheritance({ column: { type: 'varchar', name: 'role' } })
@@ -18,6 +20,12 @@ export class User {
 
   @Column({ type: 'varchar', unique: true })
   email!: string;
+
+  @Column({ type: 'int', unique: true })
+  number!: string;
+
+  @Column({ type: 'enum', enum: Gender })
+  gender!: Gender;
 
   @Column({ type: 'varchar' })
   password!: string;
