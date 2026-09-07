@@ -1,24 +1,21 @@
-import { sendMail } from '@common/helpers';
-import { CustomerRepository, UserRepository, Customer } from '@models/index';
-import {
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
+import { Injectable, UnauthorizedException, NotFoundException, ConflictException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { LoginDTO } from './dto';
+import { UserRepository } from '@models/common/user.repository';
+import { TokenService } from '@modules/token/token.service';
+import { Customer, CustomerRepository } from '@models/index';
+import { sendMail } from '@common/helpers';
+
+type Meta = { userAgent?: string; ip?: string };
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly users: UserRepository,
     private readonly customerRepository: CustomerRepository,
-    private readonly jwtService: JwtService,
-    private readonly userRepository: UserRepository,
+    private readonly tokens: TokenService,
   ) {}
 
+  
   async register(customer: Customer) {
     const customerExist = await this.customerRepository.getOne({
       email: customer.email,
@@ -41,28 +38,40 @@ export class AuthService {
     return customerObj as Customer;
   }
 
-  async login(loginDTO: LoginDTO) {
-    const userExist = await this.userRepository.getOne({
-      email: loginDTO.email,
-    });
-
-    const match = await bcrypt.compare(
-      loginDTO.password,
-      userExist?.password || '?',
-    );
-
-    if (!userExist) throw new UnauthorizedException('Invalid credentials');
-    if (!match) throw new UnauthorizedException('Invalid credentials');
-
-    const token = this.jwtService.sign(
-      {
-        id: userExist.id,
-        email: userExist.email,
-        role: userExist.role,
-      },
-      { secret: this.configService.get('access').jwt_secret, expiresIn: '1d' },
-    );
-
-    return token;
+  private issueAccessToken(user: { id: string; role: string; email: string }) {
+    return this.tokens.generateAccessToken({ id: user.id, role: user.role, email: user.email });
   }
+
+  async validateUser(email: string, password: string) {
+    const user = await this.users.getOne({ email });
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    return user;
+  }
+
+  async login(email: string, password: string) {
+    const user = await this.validateUser(email, password);
+    const refreshToken = await this.tokens.generateRefreshToken(user.id);
+    return { accessToken: this.issueAccessToken(user), refreshToken };
+  }
+
+  async refresh(rawRefreshToken: string) {
+    const { userId, newRawToken } = await this.tokens.rotateRefreshToken(rawRefreshToken);
+    const user = await this.users.getOne({ id: userId });
+    if (!user) throw new NotFoundException('User not found');
+    return { accessToken: this.issueAccessToken(user), refreshToken: newRawToken };
+  }
+
+  async logout(rawRefreshToken: string) {
+    await this.tokens.revokeRefreshToken(rawRefreshToken);
+  }
+
+  async resetPassword(userId: string, newPassword: string) {
+    await this.users.updateOne({ id: userId }, { password: await bcrypt.hash(newPassword, 10) });
+    await this.tokens.revokeAllForUser(userId);
+  }
+
+
+
 }

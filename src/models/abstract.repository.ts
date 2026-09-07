@@ -6,12 +6,6 @@ import {
   DeepPartial,
 } from 'typeorm';
 
-/**
- * A generic repository that provides common database operations
- * for any TypeORM entity.
- *
- * T represents the entity type (e.g. User, Admin, Customer).
- */
 export class AbstractRepository<T extends object> {
   constructor(private readonly repository: Repository<T>) {}
 
@@ -20,9 +14,6 @@ export class AbstractRepository<T extends object> {
     return this.repository.save(entity);
   }
 
-  /**
-   * Finds a single record that matches the given filter.
-   */
   public async getOne(
     where: FindOptionsWhere<T>,
     options: Omit<FindOneOptions<T>, 'where'> = {},
@@ -47,11 +38,42 @@ export class AbstractRepository<T extends object> {
     });
   }
 
+  /**
+   * Updates exactly one record. Throws if `where` matches zero or more than
+   * one row, so it's safe to trust the returned row as "the" affected row.
+   * Only use this when `where` targets a unique/PK column.
+   */
   public async updateOne(
     where: FindOptionsWhere<T>,
     partialEntity: DeepPartial<T>,
   ): Promise<T | null> {
-    await this.repository.update(where, partialEntity as any);
+    const result = await this.repository.update(where, partialEntity as any);
+
+    if (result.affected !== undefined && result.affected !== null) {
+      if (result.affected > 1) {
+        throw new Error(
+          `updateOne matched ${result.affected} rows for entity ${this.repository.metadata.name} — expected exactly 1. Use updateAll if this is intentional.`,
+        );
+      }
+      if (result.affected === 0) {
+        return null;
+      }
+    }
+
     return this.repository.findOne({ where });
+  }
+
+  /**
+   * Updates every record matching `where`. Use this when the filter may
+   * legitimately match multiple rows (e.g. a foreign key like userId).
+   * Returns the count of affected rows instead of a single entity, since
+   * there's no single "the" row to hand back.
+   */
+  public async updateAll(
+    where: FindOptionsWhere<T>,
+    partialEntity: DeepPartial<T>,
+  ): Promise<number> {
+    const result = await this.repository.update(where, partialEntity as any);
+    return result.affected ?? 0;
   }
 }

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, TokenExpiredError } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -40,7 +40,12 @@ export class AuthGuard implements CanActivate {
       request.user = userExist;
 
       return true;
-    } catch (err) {
+    }  catch (err) {
+      if (err instanceof TokenExpiredError) {
+        throw new UnauthorizedException('TOKEN_EXPIRED');
+      }
+      console.log('AuthGuard error:', err);
+
       throw new UnauthorizedException((err as Error).message || 'Unauthorized');
     }
   }
