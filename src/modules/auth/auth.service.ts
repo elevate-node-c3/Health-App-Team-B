@@ -59,8 +59,8 @@ export class AuthService {
     const isEmail = identifier.includes('@');
 
     const user = isEmail
-      ? await this.users.getOne({ email: identifier })
-      : await this.users.getOne({ number: identifier });
+      ? await this.userRepository.getOne({ email: identifier })
+      : await this.userRepository.getOne({ number: identifier });
 
       if (!user || !(await bcrypt.compare(password, user.password))) {
         throw new UnauthorizedException('Invalid credentials');
@@ -73,7 +73,7 @@ export class AuthService {
 
   async refresh(rawRefreshToken: string) {
     const { userId, newRawToken } = await this.tokens.rotateRefreshToken(rawRefreshToken);
-    const user = await this.users.getOne({ id: userId });
+    const user = await this.userRepository.getOne({ id: userId });
     if (!user) throw new NotFoundException('User not found');
     return { accessToken: this.issueAccessToken(user), refreshToken: newRawToken };
   }
