@@ -45,7 +45,7 @@ export class TokenService {
     return this.jwt.sign(
       { sub: userId, jti },
       {
-        secret: this.config.get('refresh').jwt_secret,
+        secret: this.config.get('access').jwt_secret,
         expiresIn: REFRESH_TTL_JWT,
       },
     );

@@ -31,13 +31,17 @@ export class User {
   password!: string;
 
   @Column({ type: 'varchar', nullable: true })
-  otp?: string;
+  otp?: string | null;
+
+   @Column({ type: 'varchar', nullable: true })
+  otpPurpose?: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  otpExpiry?: Date | null;
 
   @Column({ type: 'varchar' })
   role!: string;
 
-  @Column({ type: 'timestamp', nullable: true })
-  otpExpiry?: Date;
 
   @Column({ type: 'boolean', default: false })
   isVerified?: boolean;

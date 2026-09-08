@@ -1,11 +1,13 @@
-import { Controller, Post, Body, Res, UnauthorizedException } from '@nestjs/common';
+import { Controller, Post, Body, Res, UnauthorizedException, Put } from '@nestjs/common';
 import type { Response } from 'express';
 import { Public, User, Cookies, Auth } from '@common/decorators';
 import { AuthService } from './auth.service';
-import { LoginDTO, ResetPasswordDTO, RegisterDTO } from './dto';
+import { LoginDTO, RegisterDTO } from './dto';
 import { setRefreshCookie, clearRefreshCookie } from '@modules/token/refresh-cookie.util';
 import { AuthFactoryService } from './factory';
 import { MESSAGE } from '@common/constant';
+import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
+import { ResetPasswordDTO } from './dto/resetPassword.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -41,6 +43,31 @@ export class AuthController {
     setRefreshCookie(res, refreshToken);
     return { success: true, data: { accessToken } };
   }
+
+
+
+   @Put('/forget-password')
+  async forgetPassword(@Body() forgetPasswordDTO: ForgetPasswordDTO) {
+    const result = await this.authService.forgetPassword(forgetPasswordDTO);
+    return {
+      message: 'OTP sent to your email',
+      success: true,
+      data: result,
+    };
+  }
+
+  //reset password
+  @Auth(['customer','admin'])
+  @Put('/reset-password')
+  async resetPassword(@Body() dto: ResetPasswordDTO) {
+    const result = await this.authService.resetPassword(dto);
+    return {
+      // message: 'Password updated successfully',
+      // success: true,
+      data: result,
+    };
+  }
+
 
   
 }

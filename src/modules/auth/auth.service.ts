@@ -4,6 +4,8 @@ import { UserRepository } from '@models/common/user.repository';
 import { TokenService } from '@modules/token/token.service';
 import { Customer, CustomerRepository } from '@models/index';
 import { sendMail } from '@common/helpers';
+import { ResetPasswordDTO } from './dto/resetPassword.dto';
+import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 
 
 @Injectable()
@@ -79,5 +81,94 @@ export class AuthService {
   }
 
 
+  // forget password
+  async forgetPassword(email: ForgetPasswordDTO) {
+    const userExist = await this.userRepository.getOne({
+      email: email.email,
+    });
 
+    if (!userExist)
+      throw new UnauthorizedException(
+        'If an account exists, a verification code has been sent.',
+      );
+
+    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+
+    userExist.otp = otp;
+    userExist.otpExpiry = new Date(Date.now() + 3 * 60 * 1000);
+
+    await this.userRepository.updateOne(
+      { id: userExist.id },
+      {
+        otp: userExist.otp,
+        otpExpiry: userExist.otpExpiry,
+        otpPurpose: 'password_reset',
+      },
+    );
+
+    await sendMail({
+      to: userExist.email,
+      subject: 'Forget Password OTP',
+      text: `Your OTP is ${userExist.otp}. It will expire in 3 minutes.`,
+    });
+
+    return {
+      message: 'OTP sent to your email',
+      success: true,
+    };
+  }
+
+  //reset password
+  async resetPassword(body: ResetPasswordDTO) {
+
+    const userExist = await this.userRepository.getOne({
+      email: body.email,
+    });
+
+    if (!userExist)
+      throw new UnauthorizedException(
+        'If an account exists, a verification code has been sent.',
+      );
+
+    // OTP must belong to password reset
+    if (userExist.otpPurpose !== 'password_reset') {
+      throw new UnauthorizedException('Invalid OTP.');
+    }
+
+    if (userExist.isVerified === false)
+      throw new UnauthorizedException(
+        'Please verify your email before resetting password.',
+      );
+
+    if (userExist.otp !== body.otp)
+      throw new UnauthorizedException('Invalid OTP.');
+
+    if (userExist.otpExpiry && userExist.otpExpiry < new Date())
+      throw new UnauthorizedException('OTP has expired.');
+
+    const hashedPassword = await bcrypt.hash(body.newPassword, 10);
+
+    
+
+    await this.userRepository.updateOne(
+      { id: userExist.id },
+      {
+        password: hashedPassword,
+        otp: null,
+        otpExpiry: null,
+        otpPurpose: null,
+
+      },
+    );
+
+    await this.tokens.revokeAllForUser(userExist.id);
+
+    return {
+      message: 'Password updated successfully',
+      success: true,
+    };
+  }
 }
+
+
+
