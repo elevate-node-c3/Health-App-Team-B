@@ -1,13 +1,14 @@
-// modules/token/token.service.ts
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { randomBytes, createHash } from 'crypto';
+import { randomUUID } from 'crypto';
 import { RefreshTokenRepository } from '@models/common/refresh-token.repository';
 
 type Payload = { id: string; role: string; email: string };
+type RefreshPayload = { sub: string; jti: string };
 
-const REFRESH_TTL = 30 * 24 * 60 * 60 * 1000;
+const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const REFRESH_TTL_JWT = '30d';
 
 @Injectable()
 export class TokenService {
@@ -17,6 +18,8 @@ export class TokenService {
     private readonly refreshTokens: RefreshTokenRepository,
   ) {}
 
+
+
   generateAccessToken(payload: Payload) {
     return this.jwt.sign(payload, {
       secret: this.config.get('access').jwt_secret,
@@ -25,45 +28,51 @@ export class TokenService {
   }
 
 
-
-  private hash(token: string) {
-    return createHash('sha256').update(token).digest('hex');
-  }
-
-
-
-  private async persistRefreshToken(userId: string, replacesHash?: string) {
-    const raw = randomBytes(64).toString('hex');
-    const tokenHash = this.hash(raw);
+  private async persistAndSign(userId: string, replaces?: string): Promise<string> {
+    const jti = randomUUID();
 
     await this.refreshTokens.create({
       userId,
-      tokenHash,
-      expiresAt: new Date(Date.now() + REFRESH_TTL),
+      jti,
+      expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
       revoked: false,
     });
 
-    if (replacesHash) {
-      await this.refreshTokens.updateOne({ tokenHash: replacesHash }, { replacedByTokenHash: tokenHash });
+    if (replaces) {
+      await this.refreshTokens.updateOne({ jti: replaces }, { replacedByJti: jti });
     }
 
-    return raw;
+    return this.jwt.sign(
+      { sub: userId, jti },
+      {
+        secret: this.config.get('refresh').jwt_secret,
+        expiresIn: REFRESH_TTL_JWT,
+      },
+    );
   }
 
-
-
-  async generateRefreshToken(userId: string) {
-    return this.persistRefreshToken(userId);
+  async generateRefreshToken(userId: string): Promise<string> {
+    return this.persistAndSign(userId);
   }
 
+  private verifyJwt(rawJwt: string): RefreshPayload {
+    try {
+      return this.jwt.verify<RefreshPayload>(rawJwt, {
+        secret: this.config.get('refresh').jwt_secret,
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+  }
 
+  async validateRefreshToken(rawJwt: string) {
+    const { jti, sub } = this.verifyJwt(rawJwt);
 
-  async validateRefreshToken(raw: string) {
-    const record = await this.refreshTokens.getOne({ tokenHash: this.hash(raw) });
+    const record = await this.refreshTokens.getOne({ jti });
 
     if (!record) throw new UnauthorizedException('Invalid refresh token');
     if (record.revoked) {
-      await this.revokeAllForUser(record.userId);
+      await this.revokeAllForUser(sub);
       throw new UnauthorizedException('Refresh token reuse detected');
     }
     if (record.expiresAt < new Date()) throw new UnauthorizedException('Refresh token expired');
@@ -71,28 +80,23 @@ export class TokenService {
     return record;
   }
 
-
-
-  async rotateRefreshToken(raw: string) {
-    const record = await this.validateRefreshToken(raw);
-    await this.refreshTokens.updateOne({ tokenHash: record.tokenHash }, { revoked: true });
-    const newRaw = await this.persistRefreshToken(record.userId, record.tokenHash);
-    return { userId: record.userId, newRawToken: newRaw };
+  async rotateRefreshToken(rawJwt: string) {
+    const record = await this.validateRefreshToken(rawJwt);
+    await this.refreshTokens.updateOne({ jti: record.jti }, { revoked: true });
+    const newRawToken = await this.persistAndSign(record.userId, record.jti);
+    return { userId: record.userId, newRawToken };
   }
 
-
-
-  async revokeRefreshToken(raw: string) {
-    await this.refreshTokens.updateOne({ tokenHash: this.hash(raw) }, { revoked: true });
+  async revokeRefreshToken(rawJwt: string): Promise<void> {
+    try {
+      const { jti } = this.verifyJwt(rawJwt);
+      await this.refreshTokens.updateOne({ jti }, { revoked: true });
+    } catch {
+    }
   }
-
-
 
   async revokeAllForUser(userId: string) {
     return this.refreshTokens.updateAll({ userId }, { revoked: true });
   }
-
-
-
 
 }

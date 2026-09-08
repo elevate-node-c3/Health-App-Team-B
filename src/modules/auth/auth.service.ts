@@ -9,7 +9,7 @@ import { sendMail } from '@common/helpers';
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly users: UserRepository,
+    private readonly userRepository: UserRepository,
     private readonly customerRepository: CustomerRepository,
     private readonly tokens: TokenService,
   ) {}

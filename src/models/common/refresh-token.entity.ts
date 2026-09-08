@@ -21,8 +21,8 @@ export class RefreshToken {
   @Column({ type: 'uuid' })
   userId!: string;
 
-  @Column({ type: 'varchar' })
-  tokenHash!: string;
+  @Column({ type: 'uuid', unique: true })
+  jti!: string;
 
   @Column({ type: 'timestamp' })
   expiresAt!: Date;
@@ -30,8 +30,8 @@ export class RefreshToken {
   @Column({ type: 'boolean', default: false })
   revoked!: boolean;
 
-  @Column({ type: 'varchar', nullable: true })
-  replacedByTokenHash?: string;
+  @Column({ type: 'uuid', nullable: true })
+  replacedByJti?: string;    
 
   @CreateDateColumn()
   createdAt!: Date;
