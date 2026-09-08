@@ -6,13 +6,15 @@ import {
   Customer,
   CustomerRepository,
   User,
+  GuestSession,
+  GuestSessionRepository,
   UserRepository,
 } from '@models/index';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Admin, Customer])],
+  imports: [TypeOrmModule.forFeature([User, Admin, Customer, GuestSession])],
   controllers: [],
-  providers: [AdminRepository, CustomerRepository, UserRepository],
-  exports: [AdminRepository, CustomerRepository, UserRepository],
+  providers: [AdminRepository, CustomerRepository, UserRepository, GuestSessionRepository],
+  exports: [AdminRepository, CustomerRepository, UserRepository, GuestSessionRepository],
 })
 export class UserRepositoriesModule  {}

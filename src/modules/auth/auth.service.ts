@@ -6,7 +6,9 @@ import { Customer, CustomerRepository } from '@models/index';
 import { sendMail } from '@common/helpers';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
-
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { GuestSessionRepository } from '@models/index';
+import { GuestSessionStartedEvent } from './events/guest-session-started.event';
 
 @Injectable()
 export class AuthService {
@@ -14,8 +16,29 @@ export class AuthService {
     private readonly userRepository: UserRepository,
     private readonly customerRepository: CustomerRepository,
     private readonly tokens: TokenService,
+    private readonly guestSessionRepository: GuestSessionRepository,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
   
+
+
+  async startGuestSession(deviceId: string) {
+    let guest = await this.guestSessionRepository.getOne({ deviceId });
+
+    if (!guest) {
+      guest = await this.guestSessionRepository.create({ deviceId });
+    }
+
+    this.eventEmitter.emit(
+      'guest.session.started',
+      new GuestSessionStartedEvent(guest.id, guest.deviceId),
+    );
+
+    return {
+      guestId: guest.id,
+      deviceId: guest.deviceId,
+    };
+  }
 
   async login(identifier: string, password: string) {
     const user = await this.validateUser(identifier, password);

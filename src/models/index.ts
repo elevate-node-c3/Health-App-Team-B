@@ -7,3 +7,5 @@ export * from './admin/admin.entity';
 export * from './customer/customer.repository';
 export * from './customer/customer.entity';
 
+export * from './common/guest-session.entity';
+export * from './common/guest-session.repository';

@@ -1,5 +1,4 @@
-import { Controller, Post, Body, Res, UnauthorizedException, Put } from '@nestjs/common';
-import type { Response } from 'express';
+import { Controller, Post, Body, Res, UnauthorizedException, Put, BadRequestException } from '@nestjs/common';import type { Response } from 'express';
 import { Public, User, Cookies, Auth } from '@common/decorators';
 import { AuthService } from './auth.service';
 import { LoginDTO, RegisterDTO } from './dto';
@@ -9,12 +8,29 @@ import { MESSAGE } from '@common/constant';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
 
+
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly authFactoryService: AuthFactoryService,
   ) {}
+
+
+  @Public()
+  @Post('guest-session')
+  async startGuestSession(@Body('deviceId') deviceId: string) {
+    if (!deviceId) {
+      throw new BadRequestException('Device ID is required');
+    }
+
+    const session = await this.authService.startGuestSession(deviceId);
+    return {
+      success: true,
+      data: session,
+    };
+  }
+
 
   @Public()
   @Post('login')

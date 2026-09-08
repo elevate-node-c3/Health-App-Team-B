@@ -1,12 +1,6 @@
-import { PUBLIC } from '@common/decorators';
+import { PUBLIC, IS_GUEST_ALLOWED_KEY } from '@common/decorators';
 import { UserRepository } from '@models/index';
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';
@@ -27,20 +21,36 @@ export class AuthGuard implements CanActivate {
 
       const request = context.switchToHttp().getRequest();
       const { authorization } = request.headers;
-      const payload = this.jwtService.verify<{
-        id: string;
-        role: string;
-        email: string;
-      }>(authorization, {
-        secret: this.configService.get('access').jwt_secret,
-      });
+      const deviceId = request.headers['x-device-id'] as string;
 
-      const userExist = await this.userRepository.getOne({ id: payload.id });
-      if (!userExist) throw new NotFoundException('User not found');
-      request.user = userExist;
+      const isGuestAllowed = this.reflector.get(
+        IS_GUEST_ALLOWED_KEY,
+        context.getHandler(),
+      );
 
-      return true;
-    }  catch (err) {
+      if (authorization) {
+        const payload = this.jwtService.verify<{
+          id: string;
+          role: string;
+          email: string;
+        }>(authorization, {
+          secret: this.configService.get('access').jwt_secret,
+        });
+
+        const userExist = await this.userRepository.getOne({ id: payload.id });
+        if (!userExist) throw new NotFoundException('User not found');
+
+        request.user = userExist;
+        return true;
+      }
+
+      if (isGuestAllowed && deviceId) {
+        request.user = { isGuest: true, deviceId };
+        return true;
+      }
+
+      throw new UnauthorizedException('Unauthorized');
+    } catch (err) {
       if (err instanceof TokenExpiredError) {
         throw new UnauthorizedException('TOKEN_EXPIRED');
       }
