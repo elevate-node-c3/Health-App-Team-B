@@ -55,6 +55,12 @@ export class AuthService {
     return { accessToken: this.issueAccessToken(user), refreshToken };
   }
 
+
+
+  async logout(rawRefreshToken: string) {
+    await this.tokens.revokeRefreshToken(rawRefreshToken);
+  }
+
   
 
   async register(customer: Customer) {

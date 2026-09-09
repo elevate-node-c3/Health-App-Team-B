@@ -1,6 +1,6 @@
 import { MESSAGE } from '@common/constant';
 import { Auth, Cookies, Public } from '@common/decorators';
-import { setRefreshCookie } from '@modules/token/refresh-cookie.util';
+import { clearRefreshCookie, setRefreshCookie } from '@modules/token/refresh-cookie.util';
 import { BadRequestException, Body, Controller, Post, Put, Res, UnauthorizedException } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
@@ -79,6 +79,15 @@ export class AuthController {
     return { success: true, message: 'OTP sent successfully', data: result };
   }
 
+
+
+  @Post('logout')
+    async logout(@Cookies('refresh_token') rawToken: string, @Res({ passthrough: true }) res: Response) {
+      if (rawToken) await this.authService.logout(rawToken);
+      clearRefreshCookie(res);
+      return { message: 'Logged out' };
+    }
+  
 
 
    @Put('/forget-password')
