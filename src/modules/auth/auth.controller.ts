@@ -1,15 +1,15 @@
-import { Controller, Post, Body, Res, UnauthorizedException, Put, BadRequestException } from '@nestjs/common';import type { Response } from 'express';
-import { Public, User, Cookies, Auth } from '@common/decorators';
+import { MESSAGE } from '@common/constant';
+import { Auth, Cookies, Public } from '@common/decorators';
+import { setRefreshCookie } from '@modules/token/refresh-cookie.util';
+import { BadRequestException, Body, Controller, Post, Put, Res, UnauthorizedException } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDTO, RegisterDTO } from './dto';
-import { setRefreshCookie, clearRefreshCookie } from '@modules/token/refresh-cookie.util';
-import { AuthFactoryService } from './factory';
-import { MESSAGE } from '@common/constant';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
-import { OTPpurpose } from '@common/constant/otp.constant';
 import { SendOtpDTO } from './dto/sendOTP.dto';
-import { Throttle } from '@nestjs/throttler';
+import { AuthFactoryService } from './factory';
 
 
 @Controller('auth')
