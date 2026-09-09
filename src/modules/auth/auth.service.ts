@@ -3,12 +3,17 @@ import * as bcrypt from 'bcrypt';
 import { UserRepository } from '@models/common/user.repository';
 import { TokenService } from '@modules/token/token.service';
 import { Customer, CustomerRepository } from '@models/index';
-import { sendMail } from '@common/helpers';
+import { generateOTP, sendMail } from '@common/helpers';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { GuestSessionRepository } from '@models/index';
 import { GuestSessionStartedEvent } from './events/guest-session-started.event';
+import { MESSAGE } from '@common/constant';
+import { OTPpurpose } from '@common/constant/otp.constant';
+import { Throttle } from '@nestjs/throttler';
+
+
 
 @Injectable()
 export class AuthService {
@@ -40,6 +45,8 @@ export class AuthService {
     };
   }
 
+
+
   async login(identifier: string, password: string) {
     const user = await this.validateUser(identifier, password);
     const refreshToken = await this.tokens.generateRefreshToken(user.id);
@@ -47,6 +54,7 @@ export class AuthService {
   }
 
   
+
   async register(customer: Customer) {
     const customerExist = await this.customerRepository.getOne({
       email: customer.email,
@@ -73,6 +81,16 @@ export class AuthService {
   }
 
   
+
+  async verifyEmail(email: string, otp: string) {
+    const user = await this.userRepository.getOne({ email });
+    if ( !user) throw new NotFoundException(MESSAGE.User.notFound);
+    if (user.isVerified) throw new ConflictException("Email is already verified");
+
+
+  }
+
+
 
   private issueAccessToken(user: { id: string; role: string; email: string }) {
     return this.tokens.generateAccessToken({ id: user.id, role: user.role, email: user.email });
@@ -104,6 +122,41 @@ export class AuthService {
   }
 
 
+
+  @Throttle({ default: { limit: 1, ttl: 60000 } }) // 1 request per 60s
+  async generateOTP(email: string, purpose: OTPpurpose) {
+    const userExist = await this.userRepository.getOne({
+      email: email,
+    });
+  
+    if (!userExist) throw new NotFoundException(MESSAGE.User.notFound);
+    const otp = generateOTP();
+    userExist.otp = otp;
+    userExist.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+
+    await this.userRepository.updateOne(
+      { id: userExist.id },
+      {
+        otp: userExist.otp,
+        otpExpiry: userExist.otpExpiry,
+        otpPurpose: OTPpurpose as unknown as string,
+      },
+    );
+
+    await sendMail({
+      to: userExist.email,
+      subject: 'Your OTP Has Been Sent',
+      text: `Your OTP is ${userExist.otp}. It will expire in 5 minutes.`,
+    });
+
+    return {
+      message: 'OTP sent to your email',
+      success: true,
+    };
+  }
+  
+
+
   // forget password
   async forgetPassword(email: ForgetPasswordDTO) {
     const userExist = await this.userRepository.getOne({
@@ -115,7 +168,7 @@ export class AuthService {
         'If an account exists, a verification code has been sent.',
       );
 
-    const otp = Math.floor(1000 + Math.random() * 9000).toString();
+    const otp = generateOTP();
 
     userExist.otp = otp;
     userExist.otpExpiry = new Date(Date.now() + 3 * 60 * 1000);
@@ -141,6 +194,8 @@ export class AuthService {
     };
   }
 
+
+  
   //reset password
   async resetPassword(body: ResetPasswordDTO) {
 

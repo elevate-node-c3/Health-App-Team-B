@@ -7,6 +7,9 @@ import { AuthFactoryService } from './factory';
 import { MESSAGE } from '@common/constant';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
+import { OTPpurpose } from '@common/constant/otp.constant';
+import { SendOtpDTO } from './dto/sendOTP.dto';
+import { Throttle } from '@nestjs/throttler';
 
 
 @Controller('auth')
@@ -58,6 +61,15 @@ export class AuthController {
     const { accessToken, refreshToken } = await this.authService.refresh(rawToken);
     setRefreshCookie(res, refreshToken);
     return { success: true, data: { accessToken } };
+  }
+
+  
+
+  @Throttle({ default: { limit: 1, ttl: 60000 } })
+  @Post('/sendOTP')
+  async generateOTP(@Body() dto: SendOtpDTO) {
+    const result = await this.authService.generateOTP(dto.email, dto.purpose);
+    return { success: true, message: 'OTP sent successfully', data: result };
   }
 
 

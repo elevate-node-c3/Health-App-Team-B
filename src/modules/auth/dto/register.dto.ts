@@ -2,30 +2,39 @@ import { Gender } from '@common/constant/gender.constant';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-export const RegisterSchema = z.object({
-  userName: z
-    .string({ message: 'Username is required' })
-    .min(2, 'Username must be at least 2 characters long')
-    .max(20, 'Username must be at most 20 characters long'),
+export const RegisterSchema = z
+  .object({
+    userName: z
+      .string({ message: 'Username is required' })
+      .min(2, 'Username must be at least 2 characters long')
+      .max(20, 'Username must be at most 20 characters long'),
 
-  email: z.email('Please enter a valid email address'),
+    email: z.email('Please enter a valid email address'),
 
-  password: z
-    .string({ message: 'Password is required' })
-    .min(6, 'Password must be at least 6 characters long'),
+    password: z
+      .string({ message: 'Password is required' })
+      .min(6, 'Password must be at least 6 characters long'),
 
-  dob: z.coerce.date({ message: 'Please enter a valid date of birth' }),
+    confirmPassword: z
+      .string({ message: 'Confirm password is required' })
+      .min(6, 'Confirm password must be at least 6 characters long'),
 
-  number: z
-    .string({ message: 'Phone number is required' })
-    .regex(/^(010|011|012|015)\d{8}$/, {
-      message: 'Phone number must be 11 digits and start with 010, 011, 012, or 015',
-    }),
+    dob: z.coerce.date({ message: 'Please enter a valid date of birth' }),
 
-  gender: z.preprocess(
-    (val) => (typeof val === 'string' ? val.toLowerCase() : val),
-    z.enum(Gender, { message: 'Gender must be either male or female' }),
-  ),
-});
+    number: z
+      .string({ message: 'Phone number is required' })
+      .regex(/^(010|011|012|015)\d{8}$/, {
+        message: 'Phone number must be 11 digits and start with 010, 011, 012, or 015',
+      }),
+
+    gender: z.preprocess(
+      (val) => (typeof val === 'string' ? val.toLowerCase() : val),
+      z.enum(Gender, { message: 'Gender must be either male or female' }),
+    ),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 export class RegisterDTO extends createZodDto(RegisterSchema) {}
