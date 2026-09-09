@@ -49,6 +49,8 @@ export class AuthService {
 
   async login(identifier: string, password: string) {
     const user = await this.validateUser(identifier, password);
+    if (!user) throw new UnauthorizedException('Invalid credentials');
+    if (!user.isVerified) throw new UnauthorizedException('Email is not verified');
     const refreshToken = await this.tokens.generateRefreshToken(user.id);
     return { accessToken: this.issueAccessToken(user), refreshToken };
   }
@@ -86,7 +88,13 @@ export class AuthService {
     const user = await this.userRepository.getOne({ email });
     if ( !user) throw new NotFoundException(MESSAGE.User.notFound);
     if (user.isVerified) throw new ConflictException("Email is already verified");
-
+    if (!user.otp || (!user.otpExpiry || user.otpExpiry < new Date())) throw new UnauthorizedException('OTP has expired or is invalid');
+    if (user.otp !== otp) throw new UnauthorizedException('Invalid OTP');
+    user.isVerified = true;
+    user.otp = null;
+    user.otpExpiry = null;
+    await this.userRepository.updateOne({ id: user.id }, user);
+    return { message: 'Email verified successfully', success: true };
 
   }
 
@@ -195,7 +203,7 @@ export class AuthService {
   }
 
 
-  
+
   //reset password
   async resetPassword(body: ResetPasswordDTO) {
 

@@ -52,6 +52,13 @@ export class AuthController {
   }
 
   
+  @Post('/verify-email')
+  async verifyEmail(@Body() body: { email: string; otp: string }) {
+    const { email, otp } = body;
+    const result = await this.authService.verifyEmail(email, otp);
+    return { message: 'Email verified successfully', success: true };
+  }
+
 
   @Public()
   @Post('refresh')
@@ -63,7 +70,7 @@ export class AuthController {
     return { success: true, data: { accessToken } };
   }
 
-  
+
 
   @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post('/sendOTP')
@@ -84,14 +91,16 @@ export class AuthController {
     };
   }
 
+
+
   //reset password
   @Auth(['customer','admin'])
   @Put('/reset-password')
   async resetPassword(@Body() dto: ResetPasswordDTO) {
     const result = await this.authService.resetPassword(dto);
     return {
-      // message: 'Password updated successfully',
-      // success: true,
+      message: 'Password updated successfully',
+      success: true,
       data: result,
     };
   }
