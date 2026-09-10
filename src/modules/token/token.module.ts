@@ -6,7 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { RefreshToken } from '@models/common/refresh-token.entity';
 
 @Module({
-  imports: [JwtModule.register({}), TypeOrmModule.forFeature([RefreshToken])],
+  imports: [JwtModule.register({}), TypeOrmModule.forFeature([RefreshToken])], //
   providers: [TokenService, RefreshTokenRepository],
   exports: [TokenService], // only the service is public API
 })

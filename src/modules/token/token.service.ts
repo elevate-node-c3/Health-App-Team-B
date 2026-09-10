@@ -28,6 +28,7 @@ export class TokenService {
   }
 
 
+
   private async persistAndSign(userId: string, replaces?: string): Promise<string> {
     const jti = randomUUID();
 
@@ -45,15 +46,19 @@ export class TokenService {
     return this.jwt.sign(
       { sub: userId, jti },
       {
-        secret: this.config.get('access').jwt_secret,
+        secret: this.config.get('refresh').jwt_secret,
         expiresIn: REFRESH_TTL_JWT,
       },
     );
   }
 
+
+
   async generateRefreshToken(userId: string): Promise<string> {
     return this.persistAndSign(userId);
   }
+
+
 
   private verifyJwt(rawJwt: string): RefreshPayload {
     try {
@@ -64,6 +69,8 @@ export class TokenService {
       throw new UnauthorizedException('Invalid refresh token');
     }
   }
+
+
 
   async validateRefreshToken(rawJwt: string) {
     const { jti, sub } = this.verifyJwt(rawJwt);
@@ -80,12 +87,16 @@ export class TokenService {
     return record;
   }
 
+
+
   async rotateRefreshToken(rawJwt: string) {
     const record = await this.validateRefreshToken(rawJwt);
     await this.refreshTokens.updateOne({ jti: record.jti }, { revoked: true });
     const newRawToken = await this.persistAndSign(record.userId, record.jti);
     return { userId: record.userId, newRawToken };
   }
+
+
 
   async revokeRefreshToken(rawJwt: string): Promise<void> {
     try {
@@ -95,8 +106,9 @@ export class TokenService {
     }
   }
 
+
+  
   async revokeAllForUser(userId: string) {
     return this.refreshTokens.updateAll({ userId }, { revoked: true });
   }
-
 }
