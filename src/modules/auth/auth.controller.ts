@@ -24,8 +24,7 @@ export class AuthController {
     private readonly authFactoryService: AuthFactoryService,
   ) {}
 
-
-
+  
   @Public()
   @Post('guest-session')
   async startGuestSession(@Body('deviceId') deviceId: string) {
@@ -71,8 +70,9 @@ export class AuthController {
     };
   }
 
-  
 
+
+  @Public()
   @Post('refresh')
   async refresh(@Cookies('refresh_token') rawToken: string, @Res({ passthrough: true }) res: Response) {
     if (!rawToken) throw new UnauthorizedException('No refresh token provided');
@@ -102,6 +102,7 @@ export class AuthController {
       data: result,
     };
   }
+
 
 
 
