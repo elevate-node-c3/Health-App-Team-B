@@ -12,6 +12,7 @@ import { GuestSessionStartedEvent } from './events/guest-session-started.event';
 import { MESSAGE } from '@common/constant';
 import { OTPpurpose } from '@common/constant/otp.constant';
 import { Throttle } from '@nestjs/throttler';
+import { SendOtpDTO } from './dto/sendOTP.dto';
 
 
 
@@ -64,29 +65,34 @@ export class AuthService {
   
 
   async register(customer: Customer) {
-    const customerExist = await this.customerRepository.getOne({
-      email: customer.email,
-    });
+  const customerExist = await this.customerRepository.getOne([
+  { email: customer.email },
+  { number: customer.number },
+  ]);  
 
-    if (customerExist) {
+  if (customerExist) {
       throw new ConflictException('User already exists');
     }
 
     customer.password = await bcrypt.hash(customer.password, 10);
-
     const createdCustomer = await this.customerRepository.create(customer);
-
-    await sendMail({
+  //generate otp
+  const otp = generateOTP();
+  createdCustomer.otp = otp;
+  createdCustomer.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+  await this.userRepository.updateOne({ id: createdCustomer.id }, createdCustomer);
+  
+  await sendMail({
       to: customer.email,
       subject: 'Verify your email',
-      text: `Your OTP is ${customer.otp}. It will expire in 5 minutes.`,
+      text: `Your OTP is ${otp}. It will expire in 5 minutes.`,
     });
-    const { password, otp, otpExpiry, ...customerObj } = JSON.parse(
-      JSON.stringify(createdCustomer),
-    );
-    
-    return customerObj as Customer;
-  }
+    // const { password, otp, otpExpiry, ...customerObj } = JSON.parse(
+    //   JSON.stringify(createdCustomer),
+    // );
+    return createdCustomer;
+    //return customerObj as Customer;
+  } 
 
   
 
@@ -113,17 +119,29 @@ export class AuthService {
 
   
   async validateUser(identifier: string, password: string) {
-    const isEmail = identifier.includes('@');
 
-    const user = isEmail
-      ? await this.userRepository.getOne({ email: identifier })
-      : await this.userRepository.getOne({ number: identifier });
-
-      if (!user || !(await bcrypt.compare(password, user.password))) {
-        throw new UnauthorizedException('Invalid credentials');
-      }
-
+    //must be a ph num of any country e.g +201016916710
+    const isItNumber = /^\+?\d{11}$/.test(identifier)
+    if(!isItNumber) throw new UnauthorizedException('Phone number is not valid');
+    
+     if (isItNumber) {
+      const user = await this.userRepository.getOne({ number: identifier });
+      if (!user) throw new NotFoundException('User not found');
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) throw new UnauthorizedException('Invalid Credentials');
       return user;
+     } else {
+      const isItEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
+      if (!isItEmail) throw new UnauthorizedException('Email is not valid');
+      
+      const user = await this.userRepository.getOne({ email: identifier });
+      if (!user) throw new NotFoundException('User not found');
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) throw new UnauthorizedException('Invalid Credentials');
+      return user;
+     }
+     
+     
   }
 
 
@@ -260,6 +278,43 @@ export class AuthService {
       success: true,
     };
   }
+
+  
+    async resendOtp(data:SendOtpDTO) {
+    const userExist = await this.userRepository.getOne({
+      email: data.email,
+    });
+
+    if (!userExist)
+      throw new NotFoundException('User not found');
+
+    const otp = generateOTP();
+
+    userExist.otp = otp;
+    userExist.otpExpiry = new Date(Date.now() + 3 * 60 * 1000);
+
+    await this.userRepository.updateOne(
+      { id: userExist.id },
+      {
+        otp: userExist.otp,
+        otpExpiry: userExist.otpExpiry,
+        otpPurpose: data.purpose || OTPpurpose.EMAIL_VERIFICATION,
+      },
+    );
+
+    await sendMail({
+      to: userExist.email,
+      subject: 'Verify your email',
+      text: `Your OTP is ${userExist.otp}. It will expire in 3 minutes.`,
+    });
+
+    return {
+      message: 'OTP sent to your email',
+      success: true,
+    };
+  }
+  
+  
 }
 
 

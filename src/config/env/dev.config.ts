@@ -3,6 +3,10 @@ export default () => ({
   db: {
     url: process.env.DB_URL,
   },
+  Email :{
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
   access: {
     jwt_secret: process.env.JWT_SECRET,
   },

@@ -10,6 +10,7 @@ import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
 import { SendOtpDTO } from './dto/sendOTP.dto';
 import { AuthFactoryService } from './factory';
+import { VerifyEmailDTO } from './dto/VerifyEmailDto';
 
 
 @Controller('auth')
@@ -52,13 +53,17 @@ export class AuthController {
   }
 
   
-  @Post('/verify-email')
-  async verifyEmail(@Body() body: { email: string; otp: string }) {
-    const { email, otp } = body;
-    const result = await this.authService.verifyEmail(email, otp);
-    return { message: 'Email verified successfully', success: true };
-  }
+ @Post('/verify-email')
+async verifyEmail(@Body() body: VerifyEmailDTO) {
+  const { email, otp } = body;
 
+  await this.authService.verifyEmail(email, otp);
+
+  return {
+    message: 'Email verified successfully',
+    success: true,
+  };
+}
 
   @Public()
   @Post('refresh')
@@ -101,7 +106,6 @@ export class AuthController {
   }
 
 
-
   //reset password
   @Auth(['customer','admin'])
   @Put('/reset-password')
@@ -114,7 +118,12 @@ export class AuthController {
     };
   }
 
-
+  
+  @Post('resend-otp')
+  async resendOtp(@Body() dto: SendOtpDTO) {
+    const result = await this.authService.resendOtp(dto);
+    return { success: true, message: 'OTP sent successfully', data: result };
+  }
   
 }
 

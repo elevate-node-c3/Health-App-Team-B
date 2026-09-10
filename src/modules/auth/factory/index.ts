@@ -9,7 +9,7 @@ export class AuthFactoryService {
     customer.userName = registerDTO.userName;
     customer.email = registerDTO.email;
     customer.password = registerDTO.password;
-    customer.dob = registerDTO.dob;
+    customer.dob = new Date(registerDTO.dob);
     customer.number = registerDTO.number;
     customer.gender = registerDTO.gender;
     return customer;

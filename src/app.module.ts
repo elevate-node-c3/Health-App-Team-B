@@ -13,20 +13,23 @@ import { RedisModule } from '@shared/modules/redis.module';
 
 @Module({
   imports: [
-    RedisModule,
+   // RedisModule,
     ConfigModule.forRoot({
       load: [devConfig],
       isGlobal: true,
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        url: configService.get('db').url,
-        entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: true, // development only — auto-creates tables from entities, turn off in production
-        autoLoadEntities: true,
-      }),
+      useFactory: (configService: ConfigService) => {
+
+  return {
+    type: 'postgres',
+    url: configService.get('db')?.url,
+    entities: [__dirname + '/**/*.entity{.ts,.js}'],
+    synchronize: true,
+    autoLoadEntities: true,
+  };
+},
     }),
     CommonModule,
     AuthModule,
