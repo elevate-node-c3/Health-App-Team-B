@@ -47,7 +47,8 @@ export class AuthService {
   async login(identifier: string, password: string) {
     const user = await this.validateUser(identifier, password);
     if (!user) throw new UnauthorizedException('Invalid credentials');
-    
+    if (!user.isVerified) throw new UnauthorizedException('Please verify your email before logging in');
+   
     const refreshToken = await this.tokens.generateRefreshToken(user.id);
     this.eventEmitter.emit('session.created', new SessionCreatedEvent(user.id));
     const accessToken = this.issueAccessToken(user);

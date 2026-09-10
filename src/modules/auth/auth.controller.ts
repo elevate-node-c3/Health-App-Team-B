@@ -64,6 +64,7 @@ export class AuthController {
     return this.authService.verifyOtp(userId, dto.otp);
   }
 
+
   @Post('/verify-email')
   async verifyEmail(@Body() body: VerifyEmailDTO) {
     const { email, otp } = body;
@@ -74,7 +75,7 @@ export class AuthController {
     };
   }
 
-  @Public()
+  
   @Post('refresh')
   async refresh(@Cookies('refresh_token') rawToken: string, @Res({ passthrough: true }) res: Response) {
     if (!rawToken) throw new UnauthorizedException('No refresh token provided');
@@ -84,12 +85,6 @@ export class AuthController {
     return { success: true, data: { accessToken } };
   }
 
-  @Throttle({ default: { limit: 1, ttl: 60000 } })
-  @Post('/sendOTP')
-  async generateOTP(@Body() dto: SendOtpDTO) {
-    const result = await this.authService.generateOTP(dto.email, dto.purpose);
-    return { success: true, message: 'OTP sent successfully', data: result };
-  }
 
   @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post('resend-otp')
