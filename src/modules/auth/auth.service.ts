@@ -155,38 +155,6 @@ export class AuthService {
 
 
 
-  @Throttle({ default: { limit: 1, ttl: 60000 } }) // 1 request per 60s
-  async generateOTP(email: string, purpose: OTPpurpose) {
-    const userExist = await this.userRepository.getOne({
-      email: email,
-    });
-  
-    if (!userExist) throw new NotFoundException(MESSAGE.User.notFound);
-    const otp = generateOtpCode();
-    userExist.otp = otp;
-    userExist.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
-
-    await this.userRepository.updateOne(
-      { id: userExist.id },
-      {
-        otp: userExist.otp,
-        otpExpiry: userExist.otpExpiry,
-        otpPurpose: OTPpurpose as unknown as string,
-      },
-    );
-
-    await sendMail({
-      to: userExist.email,
-      subject: 'Your OTP Has Been Sent',
-      text: `Your OTP is ${userExist.otp}. It will expire in 5 minutes.`,
-    });
-
-    return {
-      message: 'OTP sent to your email',
-      success: true,
-    };
-  }
-  
 
 
   // forget password
@@ -280,6 +248,8 @@ export class AuthService {
   }
 
   
+  
+  @Throttle({ default: { limit: 1, ttl: 60000 } }) // 1 request per 60s
   async resendOtp(data:SendOtpDTO) {
     const userExist = await this.userRepository.getOne({
       email: data.email,

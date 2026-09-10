@@ -75,13 +75,6 @@ async verifyEmail(@Body() body: VerifyEmailDTO) {
 
 
 
-  @Throttle({ default: { limit: 1, ttl: 60000 } })
-  @Post('/sendOTP')
-  async generateOTP(@Body() dto: SendOtpDTO) {
-    const result = await this.authService.generateOTP(dto.email, dto.purpose);
-    return { success: true, message: 'OTP sent successfully', data: result };
-  }
-
 
 
   @Post('logout')
@@ -117,6 +110,7 @@ async verifyEmail(@Body() body: VerifyEmailDTO) {
   }
 
   
+  @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post('resend-otp')
   async resendOtp(@Body() dto: SendOtpDTO) {
     const result = await this.authService.resendOtp(dto);
