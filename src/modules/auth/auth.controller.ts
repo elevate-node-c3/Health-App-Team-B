@@ -5,12 +5,10 @@ import { BadRequestException, Body, Controller, Post, Put, Res, UnauthorizedExce
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
-import { LoginDTO, RegisterDTO } from './dto';
+import { LoginDTO, RegisterDTO, SendOtpDTO ,VerifyEmailDTO} from './dto';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
-import { SendOtpDTO } from './dto/sendOTP.dto';
 import { AuthFactoryService } from './factory';
-import { VerifyEmailDTO } from './dto/VerifyEmailDto';
 
 
 @Controller('auth')
