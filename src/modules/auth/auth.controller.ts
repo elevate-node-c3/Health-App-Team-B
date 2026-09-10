@@ -10,7 +10,7 @@ import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
 import { SendOtpDTO } from './dto/sendOTP.dto';
 import { AuthFactoryService } from './factory';
-import { VerifyEmailDTO } from './dto/VerifyEmailDto';
+import { VerifyEmailDTO } from './dto/verifyEmailDto';
 
 
 @Controller('auth')
