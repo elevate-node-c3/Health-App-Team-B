@@ -95,39 +95,7 @@ export class AuthService {
     };
   } 
 
-  async verifyOtp(userId: string, otp: string) {
-    const user = await this.userRepository.getOne({ id: userId });
 
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    if (user.otp !== otp) {
-      throw new UnauthorizedException('Invalid OTP code');
-    }
-    if (user.otpExpiry && user.otpExpiry < new Date()) {
-      throw new UnauthorizedException('OTP has expired');
-    }
-
-    user.isVerified = true;
-
-    await this.userRepository.updateOne(
-      { id: user.id },
-      {
-        isVerified: true,
-        otp: null,
-        otpExpiry: null,
-      },
-    );
-
-    const accessToken = this.issueAccessToken(user);
-    const refreshToken = await this.tokens.generateRefreshToken(user.id);
-
-    return {
-      message: 'Account verified successfully',
-      accessToken,
-      refreshToken,
-    };
-  }
 
   async verifyEmail(email: string, otp: string) {
     const user = await this.userRepository.getOne({ email });
@@ -143,6 +111,8 @@ export class AuthService {
     return { message: 'Email verified successfully', success: true };
   }
 
+
+
   private issueAccessToken(user: any) {
     const accessLevel: 'guest' | 'unverified' | 'verified' = user.isVerified ? 'verified' : 'unverified';
 
@@ -153,6 +123,8 @@ export class AuthService {
       accessLevel, 
     });
   }
+
+
 
   async validateUser(identifier: string, password: string) {
     // must be a ph num of any country e.g +201016916710
@@ -178,6 +150,8 @@ export class AuthService {
     }
   }
 
+
+
   async refresh(rawRefreshToken: string) {
     const { userId, newRawToken } = await this.tokens.rotateRefreshToken(rawRefreshToken);
     const user = await this.userRepository.getOne({ id: userId });
@@ -186,35 +160,7 @@ export class AuthService {
     return { accessToken: this.issueAccessToken(user), refreshToken: newRawToken };
   }
 
-  @Throttle({ default: { limit: 1, ttl: 60000 } })
-  async generateOTP(email: string, purpose: OTPpurpose) {
-    const userExist = await this.userRepository.getOne({ email });
-    if (!userExist) throw new NotFoundException(MESSAGE.User.notFound);
 
-    const otp = generateOtpCode();
-    userExist.otp = otp;
-    userExist.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
-
-    await this.userRepository.updateOne(
-      { id: userExist.id },
-      {
-        otp: userExist.otp,
-        otpExpiry: userExist.otpExpiry,
-        otpPurpose: purpose as unknown as string,
-      },
-    );
-
-    await sendMail({
-      to: userExist.email,
-      subject: 'Your OTP Has Been Sent',
-      text: `Your OTP is ${userExist.otp}. It will expire in 5 minutes.`,
-    });
-
-    return {
-      message: 'OTP sent to your email',
-      success: true,
-    };
-  }
 
   async forgetPassword(email: ForgetPasswordDTO) {
     const userExist = await this.userRepository.getOne({ email: email.email });
@@ -248,6 +194,8 @@ export class AuthService {
       success: true,
     };
   }
+
+
 
   async resetPassword(body: ResetPasswordDTO) {
     const userExist = await this.userRepository.getOne({ email: body.email });
@@ -292,6 +240,8 @@ export class AuthService {
     };
   }
 
+
+
   @Throttle({ default: { limit: 1, ttl: 60000 } })
   async resendOtp(data: SendOtpDTO) {
     const userExist = await this.userRepository.getOne({ email: data.email });
@@ -322,11 +272,16 @@ export class AuthService {
     };
   }
 
+  
+
   async logoutFromAllDevices(userId: string) {
     await this.tokens.revokeAllForUser(userId);
     this.eventEmitter.emit('session.ended', new SessionEndedEvent(userId, 'all_devices'));
   }
 
+
+
+  
   async logoutFromCurrentDevice(rawToken: string) {
     if (!rawToken) throw new UnauthorizedException('No refresh token provided');
     const record = await this.tokens.validateRefreshToken(rawToken);

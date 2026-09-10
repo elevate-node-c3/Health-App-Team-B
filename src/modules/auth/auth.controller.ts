@@ -1,23 +1,21 @@
-import { 
-  Controller, 
-  Post, 
-  Delete, 
-  Put, 
-  Body, 
-  Res, 
-  UnauthorizedException, 
-  BadRequestException, 
-  UseGuards 
-} from '@nestjs/common';
-import type { Response } from 'express';
-import { Public, User, Cookies, Auth } from '@common/decorators';
-import { AuthGuard } from '@common/guards';
-import { Throttle } from '@nestjs/throttler';
 import { MESSAGE } from '@common/constant';
+import { Auth, Cookies, Public, User } from '@common/decorators';
+import { clearRefreshCookie, setRefreshCookie } from '@modules/token/refresh-cookie.util';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Post,
+  Put,
+  Res,
+  UnauthorizedException
+} from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { AuthService } from './auth.service';
+import { ForgetPasswordDTO, LoginDTO, RegisterDTO, ResetPasswordDTO, SendOtpDTO, VerifyEmailDTO } from './dto';
 import { AuthFactoryService } from './factory';
-import { LoginDTO, RegisterDTO, SendOtpDTO, VerifyEmailDTO, ForgetPasswordDTO, ResetPasswordDTO } from './dto';
-import { setRefreshCookie, clearRefreshCookie } from '@modules/token/refresh-cookie.util';
 
 @Controller('auth')
 export class AuthController {
@@ -25,6 +23,8 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly authFactoryService: AuthFactoryService,
   ) {}
+
+
 
   @Public()
   @Post('guest-session')
@@ -40,6 +40,8 @@ export class AuthController {
     };
   }
 
+
+
   @Public()
   @Post('login')
   async login(@Body() LoginDTO: LoginDTO, @Res({ passthrough: true }) res: Response) {
@@ -48,6 +50,8 @@ export class AuthController {
     return { success: true, data: { accessToken } };
   }
 
+
+
   @Post('/register')
   async register(@Body() registerDTO: RegisterDTO) {
     const customer = await this.authFactoryService.createCustomer(registerDTO);
@@ -55,14 +59,6 @@ export class AuthController {
     return { message: MESSAGE.Customer.created, success: true, data: createdCustomer };
   }
 
-  @Post('verify-otp')
-  @UseGuards(AuthGuard)
-  async verifyOtp(
-    @User('id') userId: string,
-    @Body() dto: VerifyEmailDTO,
-  ) {
-    return this.authService.verifyOtp(userId, dto.otp);
-  }
 
 
   @Post('/verify-email')
@@ -76,6 +72,7 @@ export class AuthController {
   }
 
   
+
   @Post('refresh')
   async refresh(@Cookies('refresh_token') rawToken: string, @Res({ passthrough: true }) res: Response) {
     if (!rawToken) throw new UnauthorizedException('No refresh token provided');
@@ -86,12 +83,15 @@ export class AuthController {
   }
 
 
+
   @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post('resend-otp')
   async resendOtp(@Body() dto: SendOtpDTO) {
     const result = await this.authService.resendOtp(dto);
     return { success: true, message: 'OTP sent successfully', data: result };
   }
+
+
 
   @Put('/forget-password')
   async forgetPassword(@Body() forgetPasswordDTO: ForgetPasswordDTO) {
@@ -102,6 +102,8 @@ export class AuthController {
       data: result,
     };
   }
+
+
 
   @Auth(['customer', 'admin'])
   @Put('/reset-password')
@@ -114,6 +116,8 @@ export class AuthController {
     };
   }
 
+
+
   @Auth(['customer', 'admin'])
   @Delete('/logout-from-all-devices')
   async logoutFromAllDevices(
@@ -125,6 +129,8 @@ export class AuthController {
     return { message: 'Logged out successfully from all devices', success: true };
   }
 
+
+
   @Auth(['customer', 'admin'])
   @Delete('/logout')
   async logoutFromCurrentDevice(
@@ -135,4 +141,5 @@ export class AuthController {
     clearRefreshCookie(res);
     return { message: 'Logged out successfully', success: true };
   }
+
 }
