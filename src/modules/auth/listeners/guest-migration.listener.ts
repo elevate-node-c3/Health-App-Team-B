@@ -19,7 +19,7 @@ export class GuestMigrationListener {
 
     constructor(private readonly datasource: DataSource) {}
 
-    @OnEvent('guest.session.started')
+    @OnEvent('guest.session.promoted')
     async handleGuestSessionPromoted(event: GuestPromotedEvent) {
         try {
       await this.datasource.transaction(async (manager) => {
