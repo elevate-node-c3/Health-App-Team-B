@@ -3,7 +3,7 @@ import * as bcrypt from 'bcrypt';
 import { UserRepository } from '@models/common/user.repository';
 import { TokenService } from '@modules/token/token.service';
 import { Customer, CustomerRepository } from '@models/index';
-import { generateOTP, sendMail } from '@common/helpers';
+import { generateOtpCode, sendMail } from '@common/helpers';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -65,33 +65,33 @@ export class AuthService {
   
 
   async register(customer: Customer) {
-  const customerExist = await this.customerRepository.getOne([
-  { email: customer.email },
-  { number: customer.number },
-  ]);  
+    const customerExist = await this.customerRepository.getOne([
+    { email: customer.email },
+    { number: customer.number },
+    ]);  
 
-  if (customerExist) {
-      throw new ConflictException('User already exists');
-    }
+    if (customerExist) {
+        throw new ConflictException('User already exists');
+      }
 
-    customer.password = await bcrypt.hash(customer.password, 10);
-    const createdCustomer = await this.customerRepository.create(customer);
-  //generate otp
-  const otp = generateOTP();
-  createdCustomer.otp = otp;
-  createdCustomer.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
-  await this.userRepository.updateOne({ id: createdCustomer.id }, createdCustomer);
-  
-  await sendMail({
-      to: customer.email,
-      subject: 'Verify your email',
-      text: `Your OTP is ${otp}. It will expire in 5 minutes.`,
-    });
-    // const { password, otp, otpExpiry, ...customerObj } = JSON.parse(
-    //   JSON.stringify(createdCustomer),
-    // );
-    return createdCustomer;
-    //return customerObj as Customer;
+      customer.password = await bcrypt.hash(customer.password, 10);
+      const createdCustomer = await this.customerRepository.create(customer);
+    //generate otp
+    const otp = generateOtpCode();
+    createdCustomer.otp = otp;
+    createdCustomer.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+    await this.userRepository.updateOne({ id: createdCustomer.id }, createdCustomer);
+    
+    await sendMail({
+        to: customer.email,
+        subject: 'Verify your email',
+        text: `Your OTP is ${otp}. It will expire in 5 minutes.`,
+      });
+      // const { password, otp, otpExpiry, ...customerObj } = JSON.parse(
+      //   JSON.stringify(createdCustomer),
+      // );
+      return createdCustomer;
+      //return customerObj as Customer;
   } 
 
   
@@ -162,7 +162,7 @@ export class AuthService {
     });
   
     if (!userExist) throw new NotFoundException(MESSAGE.User.notFound);
-    const otp = generateOTP();
+    const otp = generateOtpCode();
     userExist.otp = otp;
     userExist.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
@@ -200,7 +200,7 @@ export class AuthService {
         'If an account exists, a verification code has been sent.',
       );
 
-    const otp = generateOTP();
+    const otp = generateOtpCode();
 
     userExist.otp = otp;
     userExist.otpExpiry = new Date(Date.now() + 3 * 60 * 1000);
@@ -280,7 +280,7 @@ export class AuthService {
   }
 
   
-    async resendOtp(data:SendOtpDTO) {
+  async resendOtp(data:SendOtpDTO) {
     const userExist = await this.userRepository.getOne({
       email: data.email,
     });
@@ -288,7 +288,7 @@ export class AuthService {
     if (!userExist)
       throw new NotFoundException('User not found');
 
-    const otp = generateOTP();
+    const otp = generateOtpCode();
 
     userExist.otp = otp;
     userExist.otpExpiry = new Date(Date.now() + 3 * 60 * 1000);

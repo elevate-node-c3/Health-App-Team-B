@@ -6,8 +6,8 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   TableInheritance,
+  Index,
 } from 'typeorm';
-
 
 @Entity('users')
 @TableInheritance({ column: { type: 'varchar', name: 'role' } })
@@ -18,9 +18,11 @@ export class User {
   @Column({ type: 'varchar' })
   userName!: string;
 
+  @Index()
   @Column({ type: 'varchar', unique: true })
   email!: string;
 
+  @Index()
   @Column({ type: 'int', unique: true })
   number!: string;
 
@@ -33,7 +35,7 @@ export class User {
   @Column({ type: 'varchar', nullable: true })
   otp?: string | null;
 
-   @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   otpPurpose?: string | null;
 
   @Column({ type: 'timestamp', nullable: true })
@@ -41,7 +43,6 @@ export class User {
 
   @Column({ type: 'varchar' })
   role!: string;
-
 
   @Column({ type: 'boolean', default: false })
   isVerified?: boolean;
