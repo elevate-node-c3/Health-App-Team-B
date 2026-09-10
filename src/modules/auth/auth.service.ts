@@ -122,7 +122,9 @@ export class AuthService {
 
     //must be a ph num of any country e.g +201016916710
     const isItNumber = /^\+?\d{11}$/.test(identifier)
-    if(!isItNumber) throw new UnauthorizedException('Phone number is not valid');
+    const isItEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
+
+    if(!isItNumber && !isItEmail) throw new UnauthorizedException('Invalid Credentials , either number or email is not valid');
     
      if (isItNumber) {
       const user = await this.userRepository.getOne({ number: identifier });
@@ -130,10 +132,7 @@ export class AuthService {
       const isPasswordValid = await bcrypt.compare(password, user.password);
       if (!isPasswordValid) throw new UnauthorizedException('Invalid Credentials');
       return user;
-     } else {
-      const isItEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)
-      if (!isItEmail) throw new UnauthorizedException('Email is not valid');
-      
+     } else {      
       const user = await this.userRepository.getOne({ email: identifier });
       if (!user) throw new NotFoundException('User not found');
       const isPasswordValid = await bcrypt.compare(password, user.password);
