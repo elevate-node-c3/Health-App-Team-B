@@ -12,8 +12,12 @@ import { GuestSessionStartedEvent } from './events/guest-session-started.event';
 import { MESSAGE } from '@common/constant';
 import { OTPpurpose } from '@common/constant/otp.constant';
 import { Throttle } from '@nestjs/throttler';
+import { IsNull } from 'typeorm/find-options/operator/IsNull.js';
+import { GuestPromotedEvent } from './events/guest-promoted.event';
 
-
+type GuestSessionShape = {
+  pendingIntent: { doctorId: string; clinicId: string; slotId: string; date: string; time: string } | null;
+};
 
 @Injectable()
 export class AuthService {
@@ -28,7 +32,7 @@ export class AuthService {
 
 
   async startGuestSession(deviceId: string) {
-    let guest = await this.guestSessionRepository.getOne({ deviceId });
+    let guest = await this.guestSessionRepository.getOne({ deviceId, claimedByUserId: IsNull() });
 
     if (!guest) {
       guest = await this.guestSessionRepository.create({ deviceId });
@@ -46,16 +50,27 @@ export class AuthService {
   }
 
 
+  async setPendingIntent(
+    guestId: string,
+    intent: { doctorId: string; clinicId: string; slotId: string; date: string; time: string },
+  ) {
+    const guest = await this.guestSessionRepository.getOne({ id: guestId });
+    if (!guest) throw new NotFoundException('Guest session not found');
 
-  async login(identifier: string, password: string) {
+    await this.guestSessionRepository.updateOne({ id: guestId }, { pendingIntent: intent });
+    return { success: true };
+  }
+
+  async login(identifier: string, password: string, guestId?: string) {
     const user = await this.validateUser(identifier, password);
     if (!user) throw new UnauthorizedException('Invalid credentials');
     if (!user.isVerified) throw new UnauthorizedException('Email is not verified');
+
     const refreshToken = await this.tokens.generateRefreshToken(user.id);
-    return { accessToken: this.issueAccessToken(user), refreshToken };
+    // If there's a guest session, handle promotion and resume intent
+    const resumeIntent = await this.handleGuestPromotion(guestId, user.id, 'login');
+    return { accessToken: this.issueAccessToken(user), refreshToken, resumeIntent };
   }
-
-
 
   async logout(rawRefreshToken: string) {
     await this.tokens.revokeRefreshToken(rawRefreshToken);
@@ -63,7 +78,7 @@ export class AuthService {
 
   
 
-  async register(customer: Customer) {
+  async register(customer: Customer, guestId?: string) {
     const customerExist = await this.customerRepository.getOne({
       email: customer.email,
     });
@@ -81,11 +96,14 @@ export class AuthService {
       subject: 'Verify your email',
       text: `Your OTP is ${customer.otp}. It will expire in 5 minutes.`,
     });
+      // If there's a guest session, handle promotion and resume intent
+      const resumeIntent = await this.handleGuestPromotion(guestId, createdCustomer.id, 'register');
+
     const { password, otp, otpExpiry, ...customerObj } = JSON.parse(
       JSON.stringify(createdCustomer),
     );
     
-    return customerObj as Customer;
+    return {...customerObj, resumeIntent} as Customer & { resumeIntent?: Record<string, any> };
   }
 
   
@@ -102,6 +120,26 @@ export class AuthService {
     await this.userRepository.updateOne({ id: user.id }, user);
     return { message: 'Email verified successfully', success: true };
 
+  }
+
+  private async handleGuestPromotion(guestId: string | undefined, userId: string, via: 'login' | 'register') {
+    if(!guestId) return null;
+    const guestSession = await this.guestSessionRepository.getOne({ id: guestId });
+    if (!guestSession) return null;
+
+    if (guestSession.claimedByUserId && guestSession.claimedByUserId !== userId) {
+      return null;
+    }
+
+    this.eventEmitter.emit('guest.session.promoted', new GuestPromotedEvent( guestId, userId, via ));
+
+    return this.resolveResumeIntent(guestSession);
+  }
+
+  private async resolveResumeIntent(session: GuestSessionShape) {
+    if(!session.pendingIntent) return null;
+
+    return { ...session.pendingIntent, slotAvailable: null };
   }
 
 

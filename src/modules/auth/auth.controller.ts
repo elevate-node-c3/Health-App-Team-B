@@ -38,9 +38,9 @@ export class AuthController {
   @Public()
   @Post('login')
   async login(@Body() LoginDTO: LoginDTO, @Res({ passthrough: true }) res: Response) {
-    const { accessToken, refreshToken } = await this.authService.login(LoginDTO.identifier, LoginDTO.password);
+    const { accessToken, refreshToken, resumeIntent } = await this.authService.login(LoginDTO.identifier, LoginDTO.password, LoginDTO.guestId);
     setRefreshCookie(res, refreshToken);
-    return { success: true, data: { accessToken } };
+    return { success: true, data: { accessToken, resumeIntent } };
   }
 
 
@@ -51,6 +51,15 @@ export class AuthController {
     return { message: MESSAGE.Customer.created , success: true, data: createdCustomer };
   }
 
+  @Public()
+  @Post('guest-session/intent')
+  async setPendingIntent(
+  @Body() body: { guestId: string; doctorId: string; clinicId: string; slotId: string; date: string; time: string },
+) {
+  const { guestId, ...intent } = body;
+  const result = await this.authService.setPendingIntent(guestId, intent);
+  return { success: true, data: result };
+} 
   
   @Post('/verify-email')
   async verifyEmail(@Body() body: { email: string; otp: string }) {
