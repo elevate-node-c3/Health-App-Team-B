@@ -5,12 +5,10 @@ import { BadRequestException, Body, Controller, Post, Put, Res, UnauthorizedExce
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
-import { LoginDTO, RegisterDTO } from './dto';
+import { LoginDTO, RegisterDTO, SendOtpDTO ,VerifyEmailDTO} from './dto';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
-import { SendOtpDTO } from './dto/sendOTP.dto';
 import { AuthFactoryService } from './factory';
-import { VerifyEmailDTO } from './dto/verifyEmailDto';
 
 
 @Controller('auth')
@@ -77,13 +75,6 @@ async verifyEmail(@Body() body: VerifyEmailDTO) {
 
 
 
-  @Throttle({ default: { limit: 1, ttl: 60000 } })
-  @Post('/sendOTP')
-  async generateOTP(@Body() dto: SendOtpDTO) {
-    const result = await this.authService.generateOTP(dto.email, dto.purpose);
-    return { success: true, message: 'OTP sent successfully', data: result };
-  }
-
 
 
   @Post('logout')
@@ -119,6 +110,7 @@ async verifyEmail(@Body() body: VerifyEmailDTO) {
   }
 
   
+  @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post('resend-otp')
   async resendOtp(@Body() dto: SendOtpDTO) {
     const result = await this.authService.resendOtp(dto);
