@@ -23,3 +23,5 @@ export function clearRefreshCookie(res: Response) {
 export function getRefreshCookie(req: Request): string | undefined {
   return req.cookies?.[COOKIE_NAME];
 }
+
+
