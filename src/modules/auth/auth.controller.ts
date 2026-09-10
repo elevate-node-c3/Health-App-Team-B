@@ -48,6 +48,7 @@ export class AuthController {
     return { success: true, data: { accessToken } };
   }
 
+  @Public()
   @Post('/register')
   async register(@Body() registerDTO: RegisterDTO) {
     const customer = await this.authFactoryService.createCustomer(registerDTO);
@@ -55,27 +56,25 @@ export class AuthController {
     return { message: MESSAGE.Customer.created, success: true, data: createdCustomer };
   }
 
-  @Post('verify-otp')
-  @UseGuards(AuthGuard)
-  async verifyOtp(
-    @User('id') userId: string,
-    @Body() dto: VerifyEmailDTO,
-  ) {
-    return this.authService.verifyOtp(userId, dto.otp);
-  }
-
-
+  @Public()
   @Post('/verify-email')
-  async verifyEmail(@Body() body: VerifyEmailDTO) {
+  async verifyEmail(
+    @Body() body: VerifyEmailDTO,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const { email, otp } = body;
-    await this.authService.verifyEmail(email, otp);
+    const result = await this.authService.verifyEmail(email, otp);
+    
+    setRefreshCookie(res, result.refreshToken);
+
     return {
-      message: 'Email verified successfully',
-      success: true,
+      message: result.message,
+      success: result.success,
+      data: { accessToken: result.accessToken },
     };
   }
 
-  
+  @Public()
   @Post('refresh')
   async refresh(@Cookies('refresh_token') rawToken: string, @Res({ passthrough: true }) res: Response) {
     if (!rawToken) throw new UnauthorizedException('No refresh token provided');
@@ -85,7 +84,6 @@ export class AuthController {
     return { success: true, data: { accessToken } };
   }
 
-
   @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post('resend-otp')
   async resendOtp(@Body() dto: SendOtpDTO) {
@@ -93,6 +91,7 @@ export class AuthController {
     return { success: true, message: 'OTP sent successfully', data: result };
   }
 
+  @Public()
   @Put('/forget-password')
   async forgetPassword(@Body() forgetPasswordDTO: ForgetPasswordDTO) {
     const result = await this.authService.forgetPassword(forgetPasswordDTO);
