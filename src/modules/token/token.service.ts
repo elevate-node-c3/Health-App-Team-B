@@ -3,12 +3,21 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { RefreshTokenRepository } from '@models/common/refresh-token.repository';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { SuspectedCredentialReuseDetectedEvent } from '@modules/auth/events/suspected-credential-reuse-detected.event';
 
-type Payload = { id: string; role: string; email: string };
+type AccessLevel = 'guest' | 'unverified' | 'verified';
 type RefreshPayload = { sub: string; jti: string };
+type Payload = { 
+  id: string; 
+  role: string; 
+  email: string; 
+  accessLevel: AccessLevel; 
+};
 
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const REFRESH_TTL_JWT = '30d';
+const REFRESH_GRACE_PERIOD_MS = 20 * 1000;
 
 @Injectable()
 export class TokenService {
@@ -16,6 +25,7 @@ export class TokenService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly refreshTokens: RefreshTokenRepository,
+    private readonly eventEmitter: EventEmitter2, 
   ) {}
 
 
@@ -26,6 +36,7 @@ export class TokenService {
       expiresIn: '15m',
     });
   }
+
 
 
   private async persistAndSign(userId: string, replaces?: string): Promise<string> {
@@ -45,15 +56,19 @@ export class TokenService {
     return this.jwt.sign(
       { sub: userId, jti },
       {
-        secret: this.config.get('access').jwt_secret,
+        secret: this.config.get('refresh').jwt_secret,
         expiresIn: REFRESH_TTL_JWT,
       },
     );
   }
 
+
+
   async generateRefreshToken(userId: string): Promise<string> {
     return this.persistAndSign(userId);
   }
+
+
 
   private verifyJwt(rawJwt: string): RefreshPayload {
     try {
@@ -65,14 +80,31 @@ export class TokenService {
     }
   }
 
+
+
   async validateRefreshToken(rawJwt: string) {
     const { jti, sub } = this.verifyJwt(rawJwt);
 
     const record = await this.refreshTokens.getOne({ jti });
 
+   
     if (!record) throw new UnauthorizedException('Invalid refresh token');
+    
     if (record.revoked) {
+      const updatedAt = (record as any).updatedAt || (record as any).createdAt;
+  
+      const isWithinGracePeriod = 
+        updatedAt && (Date.now() - new Date(updatedAt).getTime() < REFRESH_GRACE_PERIOD_MS);
+
+      if (isWithinGracePeriod) {
+        throw new UnauthorizedException('Token recently refreshed from another request');
+      }
+
       await this.revokeAllForUser(sub);
+      this.eventEmitter.emit(
+        'suspected.credential.reuse',
+        new SuspectedCredentialReuseDetectedEvent(sub)
+      );
       throw new UnauthorizedException('Refresh token reuse detected');
     }
     if (record.expiresAt < new Date()) throw new UnauthorizedException('Refresh token expired');
@@ -80,12 +112,16 @@ export class TokenService {
     return record;
   }
 
+
+
   async rotateRefreshToken(rawJwt: string) {
     const record = await this.validateRefreshToken(rawJwt);
     await this.refreshTokens.updateOne({ jti: record.jti }, { revoked: true });
     const newRawToken = await this.persistAndSign(record.userId, record.jti);
     return { userId: record.userId, newRawToken };
   }
+
+
 
   async revokeRefreshToken(rawJwt: string): Promise<void> {
     try {
@@ -95,8 +131,9 @@ export class TokenService {
     }
   }
 
+
+  
   async revokeAllForUser(userId: string) {
     return this.refreshTokens.updateAll({ userId }, { revoked: true });
   }
-
 }

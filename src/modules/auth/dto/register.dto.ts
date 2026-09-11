@@ -8,8 +8,27 @@ export const RegisterSchema = z
       .string({ message: 'Username is required' })
       .min(2, 'Username must be at least 2 characters long')
       .max(20, 'Username must be at most 20 characters long'),
+     
+  //email must be an email with known domains
+   email: z
+  .email({ message: 'Please enter a valid email address' })
+  .refine(
+    (email) => {
+      const knownDomains = [
+        'gmail.com',
+        'yahoo.com',
+        'hotmail.com',
+        'outlook.com',
+      ];
 
-    email: z.email('Please enter a valid email address'),
+      const domain = email.split('@')[1]?.toLowerCase();
+
+      return knownDomains.includes(domain);
+    },
+    {
+      message: 'Email domain is not supported',
+    },
+  ),
 
     password: z
       .string({ message: 'Password is required' })
@@ -19,8 +38,10 @@ export const RegisterSchema = z
       .string({ message: 'Confirm password is required' })
       .min(6, 'Confirm password must be at least 6 characters long'),
 
-    dob: z.coerce.date({ message: 'Please enter a valid date of birth' }),
-
+     dob: z.iso.date({
+      message: 'Please enter a valid date of birth',
+     }),
+     
     number: z
       .string({ message: 'Phone number is required' })
       .regex(/^(010|011|012|015)\d{8}$/, {

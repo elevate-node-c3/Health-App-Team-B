@@ -15,8 +15,8 @@ export class AbstractRepository<T extends object> {
   }
 
   public async getOne(
-    where: FindOptionsWhere<T>,
-    options: Omit<FindOneOptions<T>, 'where'> = {},
+ where: FindOptionsWhere<T> | FindOptionsWhere<T>[],
+     options: Omit<FindOneOptions<T>, 'where'> = {},
   ): Promise<T | null> {
     return this.repository.findOne({ where, ...options });
   }

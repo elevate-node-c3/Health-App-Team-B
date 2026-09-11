@@ -6,6 +6,7 @@ import {
   CreateDateColumn,
   ManyToOne,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { User } from './user.entity';
 
@@ -14,13 +15,14 @@ export class RefreshToken {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { onDelete: 'CASCADE' }) //Lazy loading used to avoid loading the user entity unless explicitly requested, improving performance and reducing unnecessary data retrieval.
   @JoinColumn({ name: 'userId' })
   user!: User;
 
   @Column({ type: 'uuid' })
   userId!: string;
 
+  @Index()
   @Column({ type: 'uuid', unique: true })
   jti!: string;
 

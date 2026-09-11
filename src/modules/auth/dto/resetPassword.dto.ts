@@ -5,7 +5,7 @@ export const resetPasswordSchema = z
   .object({
     email: z.email(),
 
-    otp: z.string().length(4),
+    otp: z.string().length(5),
 
     newPassword: z.string().min(6),
 
