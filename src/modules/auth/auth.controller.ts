@@ -47,7 +47,7 @@ export class AuthController {
   @Post('/register')
   async register(@Body() registerDTO: RegisterDTO) {
     const customer = await this.authFactoryService.createCustomer(registerDTO);
-    const createdCustomer = await this.authService.register(customer);
+    const createdCustomer = await this.authService.register(customer, registerDTO.guestId);
     return { message: MESSAGE.Customer.created , success: true, data: createdCustomer };
   }
 
