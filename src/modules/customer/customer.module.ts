@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 import { CustomerController } from './customer.controller';
-import { UserRepositoriesModule } from '@shared/modules';
+import { AuthModule } from '@modules/auth/auth.module';
 @Module({
-  imports: [UserRepositoriesModule ],
+  imports: [AuthModule],
   controllers: [CustomerController],
   providers: [CustomerService],
 })

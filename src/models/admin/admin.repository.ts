@@ -9,4 +9,5 @@ export class AdminRepository extends AbstractRepository<Admin> {
   constructor(@InjectRepository(Admin) adminRepo: Repository<Admin>) {
     super(adminRepo);
   }
+  
 }
