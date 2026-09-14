@@ -52,6 +52,8 @@ export const RegisterSchema = z
       (val) => (typeof val === 'string' ? val.toLowerCase() : val),
       z.enum(Gender, { message: 'Gender must be either male or female' }),
     ),
+
+    guestId: z.uuid({ message: 'Guest ID must be a valid UUID' }).optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
