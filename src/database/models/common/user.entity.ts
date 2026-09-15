@@ -29,6 +29,9 @@ export class User {
   @Column({ type: 'enum', enum: Gender })
   gender!: Gender;
 
+  @Column({ type: 'date' })
+  dob!:Date
+
   @Column({ type: 'varchar' })
   password!: string;
 

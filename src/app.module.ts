@@ -9,7 +9,6 @@ import { CustomerModule } from './modules/customer/customer.module';
 import { CommonModule } from '@shared/modules';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { APP_PIPE } from '@nestjs/core';
-import { RedisModule } from '@shared/modules/redis.module';
 
 @Module({
   imports: [

@@ -1,6 +1,6 @@
-import { Customer } from '@models/index';
 import { Injectable } from '@nestjs/common';
 import { RegisterDTO } from '../dto/register.dto';
+import { Customer } from '../entities/auth.entity';
 
 @Injectable()
 export class AuthFactoryService {

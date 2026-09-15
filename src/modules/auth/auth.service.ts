@@ -1,13 +1,10 @@
 import { Injectable, UnauthorizedException, NotFoundException, ConflictException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { UserRepository } from '@models/common/user.repository';
 import { TokenService } from '@modules/token/token.service';
-import { Customer, CustomerRepository } from '@models/index';
 import { generateOtpCode, sendMail } from '@common/helpers';
 import { ResetPasswordDTO } from './dto/resetPassword.dto';
 import { ForgetPasswordDTO } from './dto/forgetPassword.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { GuestSessionRepository } from '@models/index';
 import { GuestSessionStartedEvent } from './events/guest-session-started.event';
 import { SessionCreatedEvent } from './events/session-created.event';
 import { SessionEndedEvent } from './events/session-ended.event';
@@ -21,6 +18,7 @@ type GuestSessionShape = {
   pendingIntent: { doctorId: string; clinicId: string; slotId: string; date: string; time: string } | null;
 };
 import { SendOtpDTO } from './dto/sendOTP.dto';
+import { Customer, CustomerRepository, GuestSessionRepository, UserRepository } from '../../database/models';
 
 @Injectable()
 export class AuthService {
@@ -337,6 +335,7 @@ export class AuthService {
 
 
   
+<<<<<<< Updated upstream
   async logoutFromCurrentDevice(rawToken: string) {
     if (!rawToken) throw new UnauthorizedException('No refresh token provided');
     const record = await this.tokens.validateRefreshToken(rawToken);
@@ -347,4 +346,6 @@ export class AuthService {
 
   
 
+=======
+>>>>>>> Stashed changes
 }
