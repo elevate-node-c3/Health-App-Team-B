@@ -68,7 +68,7 @@ export class AuthController {
   return { success: true, data: result };
 } 
   
-<<<<<<< Updated upstream
+
   @Post('/verify-email')
   async verifyEmail(@Body() body: VerifyEmailDTO) {
     const { email, otp } = body;
@@ -78,22 +78,8 @@ export class AuthController {
       success: true,
     };
   }
-=======
- @Post('/verify-email')
-  async verifyEmail(@Body() body: VerifyEmailDTO) {
-  const { email, otp } = body;
->>>>>>> Stashed changes
 
 
-<<<<<<< Updated upstream
-=======
-  return {
-    message: 'Email verified successfully',
-    success: true,
-  };
-  }
-
->>>>>>> Stashed changes
 
   @Public()
   @Post('refresh')
@@ -107,7 +93,6 @@ export class AuthController {
 
 
 
-<<<<<<< Updated upstream
   @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post('resend-otp')
   async resendOtp(@Body() dto: SendOtpDTO) {
@@ -116,15 +101,6 @@ export class AuthController {
   }
 
 
-=======
-  @Post('logout')
-    async logout(@Cookies('refresh_token') rawToken: string, @Res({ passthrough: true }) res: Response) {
-      if (rawToken) await this.authService.logout(rawToken);
-      clearRefreshCookie(res);
-      return { message: 'Logged out' };
-    }
-  
->>>>>>> Stashed changes
 
   @Put('/forget-password')
   async forgetPassword(@Body() forgetPasswordDTO: ForgetPasswordDTO) {
@@ -149,8 +125,6 @@ export class AuthController {
       data: result,
     };
   }
-
-<<<<<<< Updated upstream
 
 
   @Auth(['customer', 'admin'])
@@ -177,14 +151,4 @@ export class AuthController {
     return { message: 'Logged out successfully', success: true };
   }
 
-=======
-  
-  @Throttle({ default: { limit: 1, ttl: 60000 } })
-  @Post('resend-otp')
-  async resendOtp(@Body() dto: SendOtpDTO) {
-    const result = await this.authService.resendOtp(dto);
-    return { success: true, message: 'OTP sent successfully', data: result };
-  }
-  
->>>>>>> Stashed changes
 }

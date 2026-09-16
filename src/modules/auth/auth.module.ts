@@ -4,11 +4,8 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AuthFactoryService } from './factory';
 import { TokenModule } from '@modules/token/token.module';
-<<<<<<< Updated upstream
-import { Customer, CustomerRepository, GuestSession, GuestSessionRepository, User, UserRepository } from '@models/index';
-=======
->>>>>>> Stashed changes
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Customer, CustomerRepository, GuestSession, GuestSessionRepository, User, UserRepository } from '@database/models';
 
 @Module({
   imports: [

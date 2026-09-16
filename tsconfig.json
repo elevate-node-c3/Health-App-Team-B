@@ -21,7 +21,9 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@models/*": ["./src/models/*"],
+      "@database/*": ["./src/database/*"],
+      "@models/*": ["./src/database/models/*"],
+      "@seeds/*": ["./src/database/seeds/*"],
       "@modules/*": ["./src/modules/*"],
       "@shared/*": ["./src/shared/*"],
       "@config/*": ["./src/config/*"],

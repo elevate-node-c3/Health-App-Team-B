@@ -1,11 +1,5 @@
-<<<<<<< Updated upstream
 import { PUBLIC, IS_GUEST_ALLOWED_KEY, REQUIRE_ACCESS_LEVEL_KEY } from '@common/decorators';
-import { UserRepository } from '@models/index';
 import { CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException, ForbiddenException } from '@nestjs/common';
-=======
-import { PUBLIC, IS_GUEST_ALLOWED_KEY } from '@common/decorators';
-import { CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
->>>>>>> Stashed changes
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';

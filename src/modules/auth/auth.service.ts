@@ -49,6 +49,7 @@ export class AuthService {
   }
 
 
+  
   async setPendingIntent(
     guestId: string,
     intent: { doctorId: string; clinicId: string; slotId: string; date: string; time: string },
@@ -59,6 +60,8 @@ export class AuthService {
     await this.guestSessionRepository.updateOne({ id: guestId }, { pendingIntent: intent });
     return { success: true };
   }
+
+
 
   async login(identifier: string, password: string, guestId?: string) {
     const user = await this.validateUser(identifier, password);
@@ -72,9 +75,12 @@ export class AuthService {
     return { accessToken: this.issueAccessToken(user), refreshToken, resumeIntent };
   }
 
+
+
   async logout(rawRefreshToken: string) {
     await this.tokens.revokeRefreshToken(rawRefreshToken);
   }
+
 
 
   async register(customer: Customer, guestId?: string) {
@@ -145,6 +151,8 @@ export class AuthService {
   };
   }
 
+
+
   private async handleGuestPromotion(guestId: string | undefined, userId: string, via: 'login' | 'register') {
     if(!guestId) return null;
     const guestSession = await this.guestSessionRepository.getOne({ id: guestId });
@@ -158,6 +166,8 @@ export class AuthService {
 
     return this.resolveResumeIntent(guestSession);
   }
+
+
 
   private async resolveResumeIntent(session: GuestSessionShape) {
     if(!session.pendingIntent) return null;
@@ -334,8 +344,7 @@ export class AuthService {
   }
 
 
-  
-<<<<<<< Updated upstream
+
   async logoutFromCurrentDevice(rawToken: string) {
     if (!rawToken) throw new UnauthorizedException('No refresh token provided');
     const record = await this.tokens.validateRefreshToken(rawToken);
@@ -344,8 +353,5 @@ export class AuthService {
     this.eventEmitter.emit('session.ended', new SessionEndedEvent(record.userId, 'manual'));
   }
 
-  
 
-=======
->>>>>>> Stashed changes
 }
