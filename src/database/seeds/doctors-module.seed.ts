@@ -34,7 +34,7 @@ export async function seedDoctorsModule(dataSource: DataSource): Promise<void> {
 
   const doctor = await doctorRepo.save(
     doctorRepo.create({
-      fullName: 'Dr. Ahmed Samir',
+      fullName: 'Ahmed Samir',
       title: DoctorTitle.CONSULTANT,
       gender: Gender.MALE,
       specialty: cardiology,          // was: specialtyId: cardiology.id

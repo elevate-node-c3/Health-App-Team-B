@@ -10,8 +10,7 @@ import { CommonModule } from '@shared/modules';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { APP_PIPE } from '@nestjs/core';
 import { DoctorModule } from './modules/doctor/doctor.module';
-import { DoctorResolver } from './modules/doctor/doctor.resolver';
-import { DoctorModule } from './modules/doctor/doctor.module';
+
 
 @Module({
   imports: [
@@ -42,7 +41,6 @@ import { DoctorModule } from './modules/doctor/doctor.module';
   providers: [
     AppService,
     { provide: APP_PIPE, useClass: ZodValidationPipe },
-    DoctorResolver,
   ],
 })
 export class AppModule {}
