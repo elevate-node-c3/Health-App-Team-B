@@ -4,9 +4,10 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
+  RelationId,
+  Index,
   CreateDateColumn,
   UpdateDateColumn,
-  Index,
 } from 'typeorm';
 import { Governorate } from '../governorate/governorate.entity';
 
@@ -19,12 +20,12 @@ export class City {
   name!: string;
 
   @Index()
-  @Column({ type: 'uuid' })
-  governorateId!: string;
-
   @ManyToOne(() => Governorate, { nullable: false })
   @JoinColumn({ name: 'governorate_id' })
   governorate!: Governorate;
+
+  @RelationId((city: City) => city.governorate)
+  governorateId!: string;
 
   @CreateDateColumn()
   createdAt!: Date;

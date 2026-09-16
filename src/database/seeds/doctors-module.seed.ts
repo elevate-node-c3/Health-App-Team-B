@@ -7,12 +7,8 @@ import { Doctor } from '../models/doctor/doctor.entity';
 import { Clinic } from '../models/clinic/clinic.entity';
 import { DoctorClinic } from '../models/doctorClinic/doctoClinic.entity';
 import { Governorate } from '../models/governorate/governorate.entity';
+import { AppDataSource } from '@database/data-source';
 
-
-/**
- * Call this from your existing seed runner, passing the app's DataSource:
- *   await seedDoctorsModule(AppDataSource);
- */
 export async function seedDoctorsModule(dataSource: DataSource): Promise<void> {
   const specialtyRepo = dataSource.getRepository(Specialty);
   const governorateRepo = dataSource.getRepository(Governorate);
@@ -33,7 +29,7 @@ export async function seedDoctorsModule(dataSource: DataSource): Promise<void> {
   );
 
   const nasrCity = await cityRepo.save(
-    cityRepo.create({ name: 'Nasr City', governorateId: cairo.id }),
+    cityRepo.create({ name: 'Nasr City', governorate: cairo }),
   );
 
   const doctor = await doctorRepo.save(
@@ -41,7 +37,7 @@ export async function seedDoctorsModule(dataSource: DataSource): Promise<void> {
       fullName: 'Dr. Ahmed Samir',
       title: DoctorTitle.CONSULTANT,
       gender: Gender.MALE,
-      specialtyId: cardiology.id,
+      specialty: cardiology,          // was: specialtyId: cardiology.id
       subspecialties: ['Heart Failure', 'Echocardiography'],
       university: 'Cairo University',
       yearsExperience: 12,
@@ -56,8 +52,8 @@ export async function seedDoctorsModule(dataSource: DataSource): Promise<void> {
     clinicRepo.create({
       name: 'Nile Medical Centre',
       placeType: PlaceType.CENTRE,
-      governorateId: cairo.id,
-      cityId: nasrCity.id,
+      governorate: cairo,             // was: governorateId: cairo.id
+      city: nasrCity,                 // was: cityId: nasrCity.id
       address: '12 Abbas El Akkad St.',
       isActive: true,
     }),
@@ -65,12 +61,25 @@ export async function seedDoctorsModule(dataSource: DataSource): Promise<void> {
 
   await doctorClinicRepo.save(
     doctorClinicRepo.create({
-      doctorId: doctor.id,
-      clinicId: clinic.id,
+      doctor: doctor,                 // was: doctorId: doctor.id
+      clinic: clinic,                 // was: clinicId: clinic.id
       fee: 400,
       isActive: true,
     }),
   );
 
   console.log('Doctors module seed completed.');
+}
+
+if (require.main === module) {
+  AppDataSource.initialize()
+    .then(async (dataSource) => {
+      await seedDoctorsModule(dataSource);
+      await dataSource.destroy();
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error('Seed failed:', err);
+      process.exit(1);
+    });
 }

@@ -5,12 +5,12 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
+  RelationId,
   CreateDateColumn,
   UpdateDateColumn,
   Index,
 } from 'typeorm';
 import { Specialty } from '../speciality/specialty.entity';
-
 
 @Entity('doctors')
 export class Doctor {
@@ -20,7 +20,6 @@ export class Doctor {
   @Column({ type: 'varchar', length: 150 })
   fullName!: string;
 
-  // connect with whatever image service later, e.g. Cloudinary
   @Column({ type: 'varchar', length: 255, nullable: true })
   photoUrl?: string | null;
 
@@ -31,14 +30,13 @@ export class Doctor {
   gender!: Gender;
 
   @Index()
-  @Column({ type: 'uuid' })
-  specialtyId!: string;
-
   @ManyToOne(() => Specialty, { nullable: false })
   @JoinColumn({ name: 'specialty_id' })
   specialty!: Specialty;
 
-  // display-only, not filterable
+  @RelationId((doctor: Doctor) => doctor.specialty)
+  specialtyId!: string;
+
   @Column({ type: 'text', array: true, default: '{}' })
   subspecialties!: string[];
 
@@ -54,7 +52,6 @@ export class Doctor {
   @Column({ type: 'text', nullable: true })
   bio?: string | null;
 
-  // cached, not computed on read
   @Column({ type: 'numeric', precision: 3, scale: 2, default: 0 })
   ratingAvg!: number;
 
