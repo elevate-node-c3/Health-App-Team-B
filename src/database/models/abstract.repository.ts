@@ -7,7 +7,7 @@ import {
 } from 'typeorm';
 
 export class AbstractRepository<T extends object> {
-  constructor(private readonly repository: Repository<T>) {}
+  constructor(protected readonly repository: Repository<T>) {}
 
   public async create(item: DeepPartial<T>): Promise<T> {
     const entity = this.repository.create(item);

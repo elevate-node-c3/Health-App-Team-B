@@ -4,6 +4,7 @@ import { FuzzyMatcher } from '@common/helpers/fuzzy-matcher';
 import { SearchRanker, SearchCandidate, MatchType } from '@common/helpers/search-ranker';
 import { DoctorRepository } from '@database/models/doctor/doctor.repository';
 import { Doctor } from '@database/models';
+import { FilterDoctorDTO } from './dto/filter-doctor.dto';
 
 
 interface DoctorIndexEntry {
@@ -132,4 +133,7 @@ export class DoctorService implements OnModuleInit {
     return this.ranker.rank([...candidates.values()]);
   }
 
+  FilterList(dto: FilterDoctorDTO) {
+    this.doctorRepository.findFiltered(dto)
+  }
 }

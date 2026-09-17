@@ -14,7 +14,7 @@ const config = new DocumentBuilder()
 
   const document = SwaggerModule.createDocument(app, config); //can add options of createDocument here if needed
 
-  SwaggerModule.setup('api', app, document);  
+  SwaggerModule.setup('api', app, document, {swaggerOptions: {displayRequestDuration: true}});  
   
   app.use(cookieParser());
 
