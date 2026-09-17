@@ -1,8 +1,10 @@
-import {  ConflictException,Injectable,NotFoundException,} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { FavoriteDto } from './dto/favorite.dto';
 import { Doctor, Favorite } from '@database/models';
+import { RabbitMQService } from '@common/messaging/messaging.service';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class FavoriteService {
@@ -12,76 +14,68 @@ export class FavoriteService {
 
     @InjectRepository(Doctor)
     private readonly doctorRepository: Repository<Doctor>,
+
+    private readonly rabbitMQService: RabbitMQService,
   ) {}
 
 
-
-
-
   async create(userId: string, doctorDto: FavoriteDto) {
-
     const { doctorId } = doctorDto;
-    const doctor = await this.doctorRepository.findOne({where: { id: doctorId }});
+    const doctor = await this.doctorRepository.findOne({ where: { id: doctorId } });
 
     if (!doctor) {
       throw new NotFoundException('Doctor not found');
     }
 
     const isExist = await this.favoriteRepository.findOne({
-      where: {
-        userId,
-        doctorId,
-      },
+      where: { userId, doctorId },
     });
 
     if (isExist) {
-      throw new ConflictException(
-        'This doctor is already in your favorites list',
-      );
+      throw new ConflictException('This doctor is already in your favorites list');
     }
 
-    const favorite = this.favoriteRepository.create({
+    const favorite = this.favoriteRepository.create({ userId, doctorId });
+    const savedFavorite = await this.favoriteRepository.save(favorite);
+
+    this.rabbitMQService.emit('doctor.favorited', {
+      eventId: randomUUID(),
       userId,
       doctorId,
     });
 
-    return await this.favoriteRepository.save(favorite);
+    return savedFavorite;
   }
 
 
-  async delete(userId:string ,  doctorDto: FavoriteDto ){
-
+  async delete(userId: string, doctorDto: FavoriteDto) {
     const { doctorId } = doctorDto;
 
     const isExist = await this.favoriteRepository.findOne({
-      where: {
-        userId,
-        doctorId,
-      },
+      where: { userId, doctorId },
     });
 
     if (!isExist) {
-      throw new NotFoundException('Doctor is not in your favorites list');
+      return; 
     }
 
-    await this.favoriteRepository.remove(isExist)
+    await this.favoriteRepository.remove(isExist);
 
-
+    this.rabbitMQService.emit('doctor.unfavorited', {
+      eventId: randomUUID(),
+      userId,
+      doctorId,
+    });
   }
 
 
   async getAll(userId: string) {
-
-
     const allFavoritesOfUser = await this.favoriteRepository.find({
-      where:{userId},
-      relations: { doctor:true}
-    })
+      where: { userId },
+      relations: { doctor: true },
+    });
 
-
-    return allFavoritesOfUser
-
+    return allFavoritesOfUser;
   }
-
+  
 }
-
