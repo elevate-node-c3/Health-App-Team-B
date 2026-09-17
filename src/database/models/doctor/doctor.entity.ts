@@ -2,7 +2,7 @@ import { DoctorTitle, Gender } from '@common/constant';
 import {
   Entity,
   PrimaryGeneratedColumn,
-  Column,
+  Column, 
   ManyToOne,
   JoinColumn,
   CreateDateColumn,

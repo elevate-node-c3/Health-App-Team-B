@@ -9,6 +9,7 @@ import { CustomerModule } from './modules/customer/customer.module';
 import { CommonModule } from '@shared/modules';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { APP_PIPE } from '@nestjs/core';
+import { FavoriteModule } from './modules/favorite/favorite.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { APP_PIPE } from '@nestjs/core';
     CommonModule,
     AuthModule,
     CustomerModule,
+    FavoriteModule,
   ],
   controllers: [AppController],
   providers: [
