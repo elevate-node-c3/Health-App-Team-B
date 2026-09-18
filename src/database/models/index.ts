@@ -19,4 +19,6 @@ export * from './governorate/governorate.entity';
 export * from './recentSearch/recentSearch.entity';
 export * from './speciality/specialty.entity';
 
+export * from './appointment/appointment.entity';
+
 export * from './common';

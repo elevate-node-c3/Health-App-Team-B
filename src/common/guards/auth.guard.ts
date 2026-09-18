@@ -1,5 +1,16 @@
-import { PUBLIC, IS_GUEST_ALLOWED_KEY, REQUIRE_ACCESS_LEVEL_KEY } from '@common/decorators';
-import { CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import {
+  PUBLIC,
+  IS_GUEST_ALLOWED_KEY,
+  REQUIRE_ACCESS_LEVEL_KEY,
+} from '@common/decorators';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService, TokenExpiredError } from '@nestjs/jwt';
@@ -21,6 +32,8 @@ export class AuthGuard implements CanActivate {
 
       const request = context.switchToHttp().getRequest();
       const { authorization } = request.headers;
+      console.log(authorization);
+      
       const deviceId = request.headers['x-device-id'] as string;
 
       const isGuestAllowed = this.reflector.get(
@@ -46,8 +59,14 @@ export class AuthGuard implements CanActivate {
         const userExist = await this.userRepository.getOne({ id: payload.id });
         if (!userExist) throw new NotFoundException('User not found');
 
-        if (requiredAccessLevel && payload.accessLevel && payload.accessLevel !== requiredAccessLevel) {
-          throw new ForbiddenException(`Access denied. Requires ${requiredAccessLevel} level.`);
+        if (
+          requiredAccessLevel &&
+          payload.accessLevel &&
+          payload.accessLevel !== requiredAccessLevel
+        ) {
+          throw new ForbiddenException(
+            `Access denied. Requires ${requiredAccessLevel} level.`,
+          );
         }
 
         request.user = userExist;

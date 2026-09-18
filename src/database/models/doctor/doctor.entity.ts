@@ -9,8 +9,11 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Index,
+  OneToMany,
 } from 'typeorm';
 import { Specialty } from '../speciality/specialty.entity';
+import { DoctorClinic } from '../doctorClinic/doctoClinic.entity';
+import { Favorite } from '../favorits/favorite.entity';
 
 @Entity('doctors')
 export class Doctor {
@@ -57,6 +60,18 @@ export class Doctor {
 
   @Column({ type: 'integer', default: 0 })
   ratingCount!: number;
+
+  @Column({
+    type: 'boolean',
+    default: true,
+  })
+  isActive!: boolean;
+
+  @OneToMany(() => DoctorClinic, (doctorClinic) => doctorClinic.doctor)
+  doctorClinics!: DoctorClinic[];
+
+  @OneToMany(() => Favorite, (favorite) => favorite.doctor)
+  favorites!: Favorite[];
 
   @CreateDateColumn()
   createdAt!: Date;

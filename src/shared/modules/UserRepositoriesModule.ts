@@ -1,7 +1,7 @@
-import { User } from '@common/decorators';
+// import { User } from '@common/decorators';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Admin, AdminRepository, Customer, CustomerRepository, GuestSession, GuestSessionRepository, UserRepository } from '../../database/models';
+import { Admin, AdminRepository, Customer, CustomerRepository, GuestSession, GuestSessionRepository,User, UserRepository } from '../../database/models';
 
 
 @Module({

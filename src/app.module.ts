@@ -10,6 +10,7 @@ import { CommonModule } from '@shared/modules';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { APP_PIPE } from '@nestjs/core';
 import { DoctorModule } from './modules/doctor/doctor.module';
+import { CatalogModule } from '@modules/catalog/catalog.module';
 
 
 @Module({
@@ -36,6 +37,7 @@ import { DoctorModule } from './modules/doctor/doctor.module';
     AuthModule,
     CustomerModule,
     DoctorModule,
+    CatalogModule
   ],
   controllers: [AppController],
   providers: [
