@@ -1,16 +1,12 @@
 import { DoctorTitle, Gender } from '@common/constant';
+import { DoctorSpecialization } from '@common/constant/doctor-specialization.enum';
 import {
+  Column,
+  CreateDateColumn,
   Entity,
   PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  RelationId,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
+  UpdateDateColumn
 } from 'typeorm';
-import { Specialty } from '../speciality/specialty.entity';
 
 @Entity('doctors')
 export class Doctor {
@@ -29,16 +25,8 @@ export class Doctor {
   @Column({ type: 'enum', enum: Gender })
   gender!: Gender;
 
-  @Index()
-  @ManyToOne(() => Specialty, { nullable: false })
-  @JoinColumn({ name: 'specialty_id' })
-  specialty!: Specialty;
-
-  @RelationId((doctor: Doctor) => doctor.specialty)
-  specialtyId!: string;
-
-  @Column({ type: 'text', array: true, default: '{}' })
-  subspecialties!: string[];
+  @Column({ type: 'enum', enum: DoctorSpecialization, default: DoctorSpecialization.GENERAL_PRACTITIONER })
+  subspecialties!: DoctorSpecialization;
 
   @Column({ type: 'varchar', length: 150, nullable: true })
   university?: string | null;

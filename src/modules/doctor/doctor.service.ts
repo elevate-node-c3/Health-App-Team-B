@@ -31,7 +31,7 @@ export class DoctorService implements OnModuleInit {
       this.indexDoctor({
         doctorId: doctor.id,
         name: doctor.fullName,
-        specialty: doctor.specialty as unknown as string,
+        specialty: doctor.subspecialties,
       });
     }
   }

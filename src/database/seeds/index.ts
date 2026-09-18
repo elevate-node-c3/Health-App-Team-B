@@ -1,1 +1,1 @@
-export * from './doctors-module.seed';
+export * from './seed-doctors';

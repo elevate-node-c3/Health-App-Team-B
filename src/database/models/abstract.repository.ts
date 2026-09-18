@@ -4,10 +4,11 @@ import {
   FindOneOptions,
   FindManyOptions,
   DeepPartial,
+  ObjectLiteral,
 } from 'typeorm';
 
-export class AbstractRepository<T extends object> {
-  constructor(protected readonly repository: Repository<T>) {}
+export class AbstractRepository<T extends ObjectLiteral> {
+  constructor(private readonly repository: Repository<T>) {}
 
   public async create(item: DeepPartial<T>): Promise<T> {
     const entity = this.repository.create(item);
