@@ -4,14 +4,25 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
-  UpdateDateColumn
+  RelationId,
+  UpdateDateColumn,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { DoctorClinic } from '../doctorClinic/doctoClinic.entity';
+
 
 @Entity('doctors')
 export class Doctor {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
+
+  @OneToMany(() => DoctorClinic, (dc) => dc.doctor)
+  doctorClinics!: Relation<DoctorClinic[]>;
+
+  @RelationId((doctor: Doctor) => doctor.doctorClinics)
+  doctorClinicIds!: string[];
 
   @Column({ type: 'varchar', length: 150 })
   fullName!: string;

@@ -15,7 +15,7 @@ import { Clinic } from '../clinic/clinic.entity';
 
 @Entity('doctor_clinics')
 @Unique(['doctor', 'clinic'])
-export class DoctorClinic {
+export class  DoctorClinic {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 

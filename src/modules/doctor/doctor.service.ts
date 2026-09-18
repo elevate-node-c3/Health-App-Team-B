@@ -133,7 +133,26 @@ export class DoctorService implements OnModuleInit {
     return this.ranker.rank([...candidates.values()]);
   }
 
-  FilterList(dto: FilterDoctorDTO) {
-    this.doctorRepository.findFiltered(dto)
+ async filterList(dto: FilterDoctorDTO) {
+    const page = dto.page ?? 1;
+    const limit = dto.limit ?? 10;
+
+    // Pass the resolved values so the repository and the meta always agree
+    const [doctors, total] = await this.doctorRepository.findFiltered({
+      ...dto,
+      page,
+      limit,
+    });
+
+    return {
+      data: doctors,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
+  
 }

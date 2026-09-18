@@ -16,7 +16,7 @@ export class DoctorController {
   
   @Public()
   @Get('filter')
-  findDoctor(@Query() dto: FilterDoctorDTO) {
-    return this.doctorService.FilterList(dto);
+  findDoctors(@Query() dto: FilterDoctorDTO) {
+    return this.doctorService.filterList(dto);
   }
 }
