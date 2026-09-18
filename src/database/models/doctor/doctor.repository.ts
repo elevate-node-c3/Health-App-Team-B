@@ -26,14 +26,13 @@ export class DoctorRepository extends AbstractRepository<Doctor> {
     const page = dto.page ?? 1;
     const limit = dto.limit ?? 10;
 
-    const where: FindOptionsWhere<Doctor> = {
-      // undefined values are ignored by TypeORM
-      subspecialties: dto.specialization, // see note 3
-      title: dto.title,
-      gender: dto.gender?.length ? In(dto.gender) : undefined,
-      ratingAvg: dto.minRating !== undefined ? MoreThanOrEqual(dto.minRating) : undefined,
-      doctorClinics: this.buildClinicFilter(dto),
-    };
+    const where: FindOptionsWhere<Doctor> = {};
+    if (dto.specialization) where.specialization = dto.specialization;
+    if (dto.title) where.title = dto.title;
+    if (dto.gender) where.gender = dto.gender
+    if (dto.minRating !== undefined) where.ratingAvg = MoreThanOrEqual(dto.minRating);
+    if (dto.placeType || dto.governorate || dto.city || dto.minPrice !== undefined || dto.maxPrice !== undefined) doctorClinics: this.buildClinicFilter(dto);
+
 
     return this.doctorRepo.findAndCount({
       where,
@@ -42,7 +41,7 @@ export class DoctorRepository extends AbstractRepository<Doctor> {
       take: limit,
     });
   }
-
+  
   private buildClinicFilter(
     dto: FilterDoctorDTO,
   ): FindOptionsWhere<DoctorClinic> | undefined {

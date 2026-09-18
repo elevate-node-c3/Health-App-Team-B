@@ -37,7 +37,7 @@ export class Doctor {
   gender!: Gender;
 
   @Column({ type: 'enum', enum: DoctorSpecialization, default: DoctorSpecialization.GENERAL_PRACTITIONER })
-  subspecialties!: DoctorSpecialization;
+  specialization!: DoctorSpecialization;
 
   @Column({ type: 'varchar', length: 150, nullable: true })
   university?: string | null;

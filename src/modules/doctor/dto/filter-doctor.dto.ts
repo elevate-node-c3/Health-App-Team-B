@@ -22,7 +22,7 @@ export const FilterDoctorSchema = z
 
     city: z.string().min(1).optional(),
 
-    gender: z.array(z.enum(Gender)).optional(),
+    gender: z.enum(Gender).optional(),
 
     page: z.coerce.number().int().positive().optional(),
 

@@ -205,7 +205,7 @@ export async function seedDoctorsModule(
           ? Gender.MALE
           : Gender.FEMALE,
 
-      subspecialties:
+      specialization:
         specializations[i % specializations.length],
 
       university:
