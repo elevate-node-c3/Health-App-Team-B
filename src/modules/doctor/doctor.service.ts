@@ -4,6 +4,7 @@ import { FuzzyMatcher } from '@common/helpers/fuzzy-matcher';
 import { SearchRanker, SearchCandidate, MatchType } from '@common/helpers/search-ranker';
 import { DoctorRepository } from '@database/models/doctor/doctor.repository';
 import { Doctor } from '@database/models';
+import { FilterDoctorDTO } from './dto/filter-doctor.dto';
 
 
 interface DoctorIndexEntry {
@@ -30,7 +31,7 @@ export class DoctorService implements OnModuleInit {
       this.indexDoctor({
         doctorId: doctor.id,
         name: doctor.fullName,
-        specialty: doctor.specialty as unknown as string,
+        specialty: doctor.specialization,
       });
     }
   }
@@ -132,4 +133,26 @@ export class DoctorService implements OnModuleInit {
     return this.ranker.rank([...candidates.values()]);
   }
 
+ async filterList(dto: FilterDoctorDTO) {
+    const page = dto.page ?? 1;
+    const limit = dto.limit ?? 10;
+
+    // Pass the resolved values so the repository and the meta always agree
+    const [doctors, total] = await this.doctorRepository.findFiltered({
+      ...dto,
+      page,
+      limit,
+    });
+
+    return {
+      data: doctors,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+  
 }

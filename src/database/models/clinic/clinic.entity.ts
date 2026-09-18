@@ -1,17 +1,12 @@
-import { PlaceType } from '@common/constant/placeType.constant';
+import { PlaceType } from '@common/constant/place-type.constant';
+import { ClinicLocation } from '@modules/clinics/types/clinic-locations.type';
 import {
+  Column,
+  CreateDateColumn,
   Entity,
   PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  RelationId,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
+  UpdateDateColumn
 } from 'typeorm';
-import { Governorate } from '../governorate/governorate.entity';
-import { City } from '../city/city.entity';
 
 @Entity('clinics')
 export class Clinic {
@@ -24,23 +19,10 @@ export class Clinic {
   @Column({ type: 'enum', enum: PlaceType })
   placeType!: PlaceType;
 
-  @Index()
-  @ManyToOne(() => Governorate, { nullable: false })
-  @JoinColumn({ name: 'governorate_id' })
-  governorate!: Governorate;
+  @Column({ type: 'jsonb' })
+  clinicLocations!: ClinicLocation[];
 
-  @RelationId((clinic: Clinic) => clinic.governorate)
-  governorateId!: string;
-
-  @Index()
-  @ManyToOne(() => City, { nullable: false })
-  @JoinColumn({ name: 'city_id' })
-  city!: City;
-
-  @RelationId((clinic: Clinic) => clinic.city)
-  cityId!: string;
-
-  @Column({ type: 'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   address?: string | null;
 
   @Column({
@@ -49,7 +31,7 @@ export class Clinic {
     srid: 4326,
     nullable: true,
   })
-  location?: string | null;
+  gps!: string | null;
 
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
