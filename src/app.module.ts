@@ -9,8 +9,19 @@ import { InfrastructureModule } from './infrastructure';
 import { CoreModule } from './core';
 
 @Module({
-  imports: [InfrastructureModule, CoreModule, FeaturesModule, AppConfigModule],
+  imports: [
+    InfrastructureModule,
+    CoreModule,
+    FeaturesModule,
+    AppConfigModule,
+  ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_PIPE, useClass: ZodValidationPipe }],
+  providers: [
+    AppService,
+    {
+      provide: APP_PIPE,
+      useClass: ZodValidationPipe,
+    },
+  ],
 })
 export class AppModule {}
