@@ -98,7 +98,7 @@ export class AuthService {
     registerDto.password = await bcrypt.hash(registerDto.password, 10);
     const createdCustomer = await this.usersService.createUser(registerDto);
 
-    await sendMail({
+    sendMail({
       to: createdCustomer.email,
       subject: 'Verify your email',
       text: `Your OTP is ${createdCustomer.otp}. It will expire in 5 minutes.`,
