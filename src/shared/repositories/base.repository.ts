@@ -4,9 +4,10 @@ export class BaseRepository<T extends ObjectLiteral> {
   constructor(private readonly repository: Repository<T>) {}
 
   public async create(item: DeepPartial<T>): Promise<T> {
-    return this.repository.create(item);
+    const entity = this.repository.create(item);
+    return this.repository.save(entity);
   }
-
+  
   public async getOne(
     where: FindOptionsWhere<T> | FindOptionsWhere<T>[],
     options: Omit<FindOneOptions<T>, 'where'> = {},

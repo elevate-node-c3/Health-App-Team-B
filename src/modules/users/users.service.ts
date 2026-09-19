@@ -18,9 +18,8 @@ export class UsersService {
       const createdUser = await this.usersRepository.create(user);
       return createdUser;
     } catch (error) {
-      if (error instanceof QueryFailedError && error.cause == '23505')
-        throw new ConflictException('User with this email or number already exists');
-      else throw error;
+if (error instanceof QueryFailedError && (error.driverError as any)?.code === '23505')
+  throw new ConflictException('User with this email or number already exists');
     }
   }
 

@@ -3,7 +3,6 @@ import { generateOtpCode, sendMail } from '@common/helpers';
 import { UsersService } from '@modules/users';
 import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Throttle } from '@nestjs/throttler';
 import * as bcrypt from 'bcrypt';
 import { IsNull } from 'typeorm/find-options/operator/IsNull.js';
 import { GuestSessionRepository } from '../../database/models';
@@ -99,16 +98,16 @@ export class AuthService {
     const createdCustomer = await this.usersService.createUser(registerDto);
 
     sendMail({
-      to: createdCustomer.email,
+      to: createdCustomer!.email,
       subject: 'Verify your email',
-      text: `Your OTP is ${createdCustomer.otp}. It will expire in 5 minutes.`,
+      text: `Your OTP is ${createdCustomer!.otp}. It will expire in 5 minutes.`,
     });
 
     // If there's a guest session, handle promotion and resume intent
-    const resumeIntent = await this.handleGuestPromotion(registerDto.guestId, createdCustomer.id, 'register');
+    const resumeIntent = await this.handleGuestPromotion(registerDto.guestId, createdCustomer!.id, 'register');
 
     const accessToken = this.issueAccessToken(createdCustomer);
-    const refreshToken = await this.tokens.generateRefreshToken(createdCustomer.id);
+    const refreshToken = await this.tokens.generateRefreshToken(createdCustomer!.id);
     const { password, otp: _otp, otpExpiry, ...customerObj } = JSON.parse(JSON.stringify(createdCustomer));
 
     return {
@@ -276,7 +275,6 @@ export class AuthService {
     };
   }
 
-  @Throttle({ default: { limit: 1, ttl: 60000 } })
   async resendOtp(sendOtpDto: SendOtpDto) {
     const userExist = await this.usersService.findUserByEmail(sendOtpDto.email);
     if (!userExist) throw new NotFoundException('User not found');
