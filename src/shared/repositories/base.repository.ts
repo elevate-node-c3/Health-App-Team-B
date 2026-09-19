@@ -7,7 +7,7 @@ export class BaseRepository<T extends ObjectLiteral> {
     const entity = this.repository.create(item);
     return this.repository.save(entity);
   }
-  
+
   public async getOne(
     where: FindOptionsWhere<T> | FindOptionsWhere<T>[],
     options: Omit<FindOneOptions<T>, 'where'> = {},
