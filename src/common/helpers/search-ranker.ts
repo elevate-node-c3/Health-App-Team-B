@@ -14,29 +14,21 @@ export interface SearchCandidate {
 }
 
 export class SearchRanker {
-  rank(
-    candidates: SearchCandidate[],
-  ): SearchCandidate[] {
+  rank(candidates: SearchCandidate[]): SearchCandidate[] {
     return [...candidates].sort((a, b) => {
-      const matchDifference =
-        b.matchType - a.matchType;
+      const matchDifference = b.matchType - a.matchType;
 
       if (matchDifference !== 0) {
         return matchDifference;
       }
 
-      const similarityDifference =
-        b.similarity - a.similarity;
+      const similarityDifference = b.similarity - a.similarity;
 
       if (similarityDifference !== 0) {
         return similarityDifference;
       }
 
-      return a.name.localeCompare(
-        b.name,
-        undefined,
-        { sensitivity: 'base' },
-      );
+      return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
     });
   }
 }

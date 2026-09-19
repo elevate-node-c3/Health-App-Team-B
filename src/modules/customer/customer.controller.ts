@@ -1,4 +1,4 @@
-import { AuthGuard } from '@common/guards';
+import { AuthGuard } from '@shared/guards';
 import { Controller, UseGuards } from '@nestjs/common';
 import { CustomerService } from './customer.service';
 
@@ -6,5 +6,4 @@ import { CustomerService } from './customer.service';
 @UseGuards(AuthGuard)
 export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
-
 }

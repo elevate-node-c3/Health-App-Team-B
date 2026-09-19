@@ -1,4 +1,3 @@
-import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
 export const VerifyEmailSchema = z.object({
@@ -11,4 +10,4 @@ export const VerifyEmailSchema = z.object({
   }),
 });
 
-export class VerifyEmailDTO extends createZodDto(VerifyEmailSchema) {}
+export type VerifyEmailDto = z.infer<typeof VerifyEmailSchema>;

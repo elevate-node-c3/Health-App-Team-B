@@ -1,7 +1,6 @@
-import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-export const resetPasswordSchema = z
+export const ResetPasswordSchema = z
   .object({
     email: z.email(),
 
@@ -16,5 +15,4 @@ export const resetPasswordSchema = z
     path: ['confirmPassword'],
   });
 
-export class ResetPasswordDTO extends createZodDto(resetPasswordSchema) {}
-
+export type ResetPasswordDto = z.infer<typeof ResetPasswordSchema>;

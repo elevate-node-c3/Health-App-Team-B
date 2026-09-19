@@ -3,6 +3,6 @@ export interface RefreshToken {
   userId: string;
   revoked: boolean;
   expiresAt: Date;
-  updatedAt?: Date; 
+  updatedAt?: Date;
   createdAt?: Date;
 }

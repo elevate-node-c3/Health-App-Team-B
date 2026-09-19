@@ -1,10 +1,9 @@
-import { OTPpurpose } from '@common/constant/otp.constant';
-import { createZodDto } from 'nestjs-zod';
+import { OtpPurpose } from '@common/enums';
 import { z } from 'zod';
 
 export const SendOTPSchema = z.object({
   email: z.email(),
-  purpose: z.enum(OTPpurpose),
+  purpose: z.enum(OtpPurpose),
 });
 
-export class SendOtpDTO extends createZodDto(SendOTPSchema) {}
+export type SendOtpDto = z.infer<typeof SendOTPSchema>;

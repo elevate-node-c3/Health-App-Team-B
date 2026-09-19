@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { RegisterDTO } from '../dto/register.dto';
+import { RegisterDto } from '../dto/register.dto';
 import { Customer } from '../entities/auth.entity';
 
 @Injectable()
 export class AuthFactoryService {
-  async createCustomer(registerDTO: RegisterDTO) {
+  async createCustomer(registerDto: RegisterDto) {
     const customer = new Customer();
-    customer.userName = registerDTO.userName;
-    customer.email = registerDTO.email;
-    customer.password = registerDTO.password;
-    customer.dob = new Date(registerDTO.dob);
-    customer.number = registerDTO.number;
-    customer.gender = registerDTO.gender;
+    customer.userName = registerDto.userName;
+    customer.email = registerDto.email;
+    customer.password = registerDto.password;
+    customer.dob = new Date(registerDto.dob);
+    customer.number = registerDto.number;
+    customer.gender = registerDto.gender;
     return customer;
   }
 }
