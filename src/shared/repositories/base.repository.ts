@@ -3,6 +3,10 @@ import { Repository, FindOptionsWhere, FindOneOptions, FindManyOptions, DeepPart
 export class BaseRepository<T extends ObjectLiteral> {
   constructor(private readonly repository: Repository<T>) {}
 
+  public createQueryBuilder(alias: string) {
+    return this.repository.createQueryBuilder(alias);
+  }
+
   public async create(item: DeepPartial<T>): Promise<T> {
     const entity = this.repository.create(item);
     return this.repository.save(entity);
@@ -63,5 +67,12 @@ export class BaseRepository<T extends ObjectLiteral> {
   public async updateAll(where: FindOptionsWhere<T>, partialEntity: DeepPartial<T>): Promise<number> {
     const result = await this.repository.update(where, partialEntity as any);
     return result.affected ?? 0;
+  }
+
+  public async findMany(where: FindOptionsWhere<T>, options: Omit<FindManyOptions<T>, 'where'> = {}): Promise<T[]> {
+    return this.repository.find({
+      where,
+      ...options,
+    });
   }
 }

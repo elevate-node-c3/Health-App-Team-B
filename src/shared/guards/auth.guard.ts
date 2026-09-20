@@ -28,6 +28,8 @@ export class AuthGuard implements CanActivate {
 
       const request = context.switchToHttp().getRequest();
       const { authorization } = request.headers;
+      console.log(authorization);
+      
       const deviceId = request.headers['x-device-id'] as string;
 
       const isGuestAllowed = this.reflector.get(IS_GUEST_ALLOWED_KEY, context.getHandler());
@@ -47,8 +49,14 @@ export class AuthGuard implements CanActivate {
         const userExist = await this.usersService.findUserById(payload.id);
         if (!userExist) throw new NotFoundException('User not found');
 
-        if (requiredAccessLevel && payload.accessLevel && payload.accessLevel !== requiredAccessLevel) {
-          throw new ForbiddenException(`Access denied. Requires ${requiredAccessLevel} level.`);
+        if (
+          requiredAccessLevel &&
+          payload.accessLevel &&
+          payload.accessLevel !== requiredAccessLevel
+        ) {
+          throw new ForbiddenException(
+            `Access denied. Requires ${requiredAccessLevel} level.`,
+          );
         }
 
         request.user = userExist;

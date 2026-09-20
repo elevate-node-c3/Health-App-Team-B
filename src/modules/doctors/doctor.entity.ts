@@ -1,6 +1,6 @@
 import { UserGender } from '@common/enums';
 import { DoctorSpecialization, DoctorTitle } from '@common/enums';
-import { DoctorClinic } from '@database/models';
+import { DoctorClinic, Favorite } from '@database/models';
 import {
   Column,
   CreateDateColumn,
@@ -19,6 +19,9 @@ export class Doctor {
 
   @OneToMany(() => DoctorClinic, (dc) => dc.doctor)
   doctorClinics!: Relation<DoctorClinic[]>;
+
+    @OneToMany(() => Favorite, (favorite) => favorite.doctor)
+  favorites!: Favorite[];
 
   @RelationId((doctor: Doctor) => doctor.doctorClinics)
   doctorClinicIds!: string[];
@@ -59,6 +62,14 @@ export class Doctor {
 
   @Column({ type: 'integer', default: 0 })
   ratingCount!: number;
+
+  @Column({
+    type: 'boolean',
+    default: true,
+  })
+  isActive!: boolean;
+
+
 
   @CreateDateColumn()
   createdAt!: Date;

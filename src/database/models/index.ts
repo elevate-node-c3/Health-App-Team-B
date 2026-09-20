@@ -8,4 +8,6 @@ export * from './doctorClinic/doctoClinic.entity';
 export * from './favorits/favorite.entity';
 export * from './recentSearch/recentSearch.entity';
 
+export * from './appointment/appointment.entity';
+
 export * from './common';
