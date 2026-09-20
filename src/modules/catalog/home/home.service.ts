@@ -196,7 +196,7 @@ export class HomeService {
 
   private async getArticles() {
     return this.articleRepository.getAll(
-      {},
+      { isPublished: true},
       {
         select:{
           id:true,

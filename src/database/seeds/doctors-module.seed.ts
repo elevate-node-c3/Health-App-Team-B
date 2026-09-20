@@ -732,30 +732,35 @@ const articleRepo = dataSource.getRepository(Article);
       description:
         'Learn simple daily habits that can help you maintain a healthy heart.',
       imageUrl: 'https://example.com/images/heart-health.jpg',
+      isPublished: true,
     },
     {
       title: 'Healthy Food for a Healthy Life',
       description:
         'Discover simple and healthy food choices that can improve your daily lifestyle.',
       imageUrl: 'https://example.com/images/healthy-food.jpg',
+      isPublished: true,
     },
     {
       title: 'Tips for Better Sleep',
       description:
         'Simple habits that can help you improve your sleep quality and feel more rested.',
       imageUrl: 'https://example.com/images/better-sleep.jpg',
+      isPublished: true,
     },
     {
       title: 'Why Regular Exercise Matters',
       description:
         'Understand the benefits of regular physical activity for your body and mind.',
       imageUrl: 'https://example.com/images/exercise.jpg',
+      isPublished: true,
     },
     {
       title: 'How to Manage Daily Stress',
       description:
         'Practical tips to help you manage stress and maintain a healthier lifestyle.',
       imageUrl: 'https://example.com/images/stress-management.jpg',
+      isPublished: true,
     },
   ];
 
@@ -771,10 +776,12 @@ const articleRepo = dataSource.getRepository(Article);
         title: data.title,
         description: data.description,
         imageUrl: data.imageUrl,
+        isPublished: data.isPublished,
       });
     } else {
       article.description = data.description;
       article.imageUrl = data.imageUrl;
+      isPublished: data.isPublished;
     }
 
     await articleRepo.save(article);

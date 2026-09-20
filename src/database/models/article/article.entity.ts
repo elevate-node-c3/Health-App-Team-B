@@ -20,6 +20,9 @@ export class Article {
   @Column({ type: 'varchar' })
   imageUrl!: string;
 
+  @Column({ type: 'boolean', default: false })
+  isPublished!: boolean;
+
   @CreateDateColumn()
   createdAt!: Date;
 
