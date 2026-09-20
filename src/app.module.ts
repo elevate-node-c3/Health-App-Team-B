@@ -5,10 +5,34 @@ import { AppService } from './app.service';
 import { AppConfigModule } from './config';
 import { CoreModule } from './core';
 import { InfrastructureModule } from './infrastructure';
+import { ClientsModule, Transport } from '@nestjs/microservices';
+import { APP_PIPE } from '@nestjs/core';
+import { ZodValidationPipe } from 'nestjs-zod';
 
 @Module({
-  imports: [InfrastructureModule, CoreModule, FeaturesModule, AppConfigModule],
+  imports: [
+    ClientsModule.register([
+      {
+        name: 'FAVORITES-SERVICE',
+        transport: Transport.RMQ,
+        options: {
+          urls: ['amqp://localhost:5672'],
+          queue: 'favorites-queue',
+        },
+      },
+    ]),
+    InfrastructureModule,
+    CoreModule,
+    FeaturesModule,
+    AppConfigModule,
+  ],
   controllers: [AppController],
-  providers: [AppService ],
+  providers: [
+    AppService,
+    {
+      provide: APP_PIPE,
+      useClass: ZodValidationPipe,
+    },
+  ],
 })
 export class AppModule {}
