@@ -2,9 +2,9 @@ import {Param,Controller,Delete,Get,Post , UseGuards} from '@nestjs/common';
 import { User } from '@common/decorators';
 import { FavoriteService } from './favorite.service';
 import { FavoriteDto } from './dto/favorite.dto';
-import { AuthGuard } from '@common/guards';
+import { AuthGuard } from '@common';
 
-
+AuthGuard
 @Controller('favorites')
 export class FavoriteController {
   constructor(

@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { FavoriteDto } from './dto/favorite.dto';
@@ -6,9 +6,12 @@ import { Doctor, Favorite } from '@database/models';
 import { RabbitMQService } from '@common/messaging/messaging.service';
 import { randomUUID } from 'crypto';
 
+
 @Injectable()
 export class FavoriteService {
   constructor(
+
+
     @InjectRepository(Favorite)
     private readonly favoriteRepository: Repository<Favorite>,
 
@@ -31,9 +34,7 @@ export class FavoriteService {
       where: { userId, doctorId },
     });
 
-    if (isExist) {
-      throw new ConflictException('This doctor is already in your favorites list');
-    }
+    if (isExist) return
 
     const favorite = this.favoriteRepository.create({ userId, doctorId });
     const savedFavorite = await this.favoriteRepository.save(favorite);
@@ -55,9 +56,7 @@ export class FavoriteService {
       where: { userId, doctorId },
     });
 
-    if (!isExist) {
-      return; 
-    }
+    if (!isExist) return
 
     await this.favoriteRepository.remove(isExist);
 
