@@ -19,14 +19,17 @@ async function bootstrap() {
     .setVersion('1.0')
     .build();
 
-  const document = SwaggerModule.createDocument(app, config); //can add options of createDocument here if needed
+  const document = SwaggerModule.createDocument(app, config);
 
   SwaggerModule.setup('api', app, document, {
-    swaggerOptions: { displayRequestDuration: true },
+    swaggerOptions: {
+      displayRequestDuration: true,
+    },
   });
 
   app.use(cookieParser());
   
   await app.listen(process.env.PORT ?? 3000);
 }
+
 bootstrap();
