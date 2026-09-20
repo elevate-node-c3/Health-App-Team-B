@@ -3,9 +3,5 @@ allowBuilds:
   '@scarf/scarf': false
   '@swc/core': false
   bcrypt: false
-<<<<<<< HEAD
-  esbuild: set this to true or false
-=======
   esbuild: false
->>>>>>> main
   unrs-resolver: true

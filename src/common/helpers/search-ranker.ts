@@ -1,10 +1,11 @@
 export enum MatchType {
-  EXACT = 4,
-  PREFIX = 3,
-  CONTAINS = 2,
+  EXACT = 6, // name equals the term
+  PREFIX = 5, // name starts with the term
+  CONTAINS = 4, // a name token starts with the term
+  SPECIALTY_EXACT = 3, // specialty equals the term ("cardiology")
+  SPECIALTY_PREFIX = 2, // specialty starts with / a specialty word starts with the term ("cardio")
   FUZZY = 1,
 }
-
 export interface SearchCandidate {
   doctorId: string;
   name: string;

@@ -1,7 +1,8 @@
 import { Public } from '@common/decorators';
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, ParseEnumPipe, Query } from '@nestjs/common';
 import { DoctorsService } from './doctors.service';
 import { FilterDoctorSchema, type FilterDoctorDto } from './dto';
+import { DoctorSpecialization } from '@common/enums';
 
 @Controller('doctor')
 export class DoctorsController {
@@ -11,6 +12,18 @@ export class DoctorsController {
   @Get('search')
   searchDoctor(@Query('searchTerm') searchTerm: string) {
     return this.doctorsService.searchDoctor(searchTerm);
+  }
+
+  @Public()
+  @Get('specialties')
+  getSpecialties() {
+    return this.doctorsService.getSpecialties();
+  }
+
+  @Public()
+  @Get('by-specialty')
+  bySpecialty(@Query('specialization', new ParseEnumPipe(DoctorSpecialization)) s: DoctorSpecialization) {
+    return this.doctorsService.searchBySpecialty(s);
   }
 
   @Public()

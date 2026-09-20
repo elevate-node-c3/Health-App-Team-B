@@ -1,5 +1,5 @@
 import { Clinic } from '@modules/clinics/clinic.entity';
-import { Doctor } from '@modules/doctors';
+import { Doctor } from '@modules/doctors/doctor.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,

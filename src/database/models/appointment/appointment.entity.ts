@@ -9,11 +9,10 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
-
-import { Doctor } from '../doctor/doctor.entity';
 import { DoctorClinic } from '../doctorClinic/doctoClinic.entity';
 import { AppointmentStatus } from './appointment.enum';
-import { User } from '../common';
+import { User } from '@modules/users/user.entity';
+import { Doctor } from '@modules/doctors/doctor.entity';
 
 @Entity('appointments')
 export class Appointment {

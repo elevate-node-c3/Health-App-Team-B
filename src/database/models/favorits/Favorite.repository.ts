@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { AbstractRepository } from '../abstract.repository';
 import { Favorite } from './favorite.entity';
 import { In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
+import { BaseRepository } from '@common';
 
 @Injectable()
-export class FavoriteRepository extends AbstractRepository<Favorite> {
+export class FavoriteRepository extends BaseRepository<Favorite> {
   constructor(@InjectRepository(Favorite) favoriteRepo: Repository<Favorite>) {
     super(favoriteRepo);
   }
