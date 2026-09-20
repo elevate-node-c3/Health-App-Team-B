@@ -2,19 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { StandardSchemaValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(
-    new StandardSchemaValidationPipe({
-      transform: true,
-    }),
-  );
 
   const config = new DocumentBuilder()
-    .setTitle('Healthy App API')
-    .setDescription('Healthy App API documentation')
+    .setTitle('Health App API')
+    .setDescription('Health App API documentation')
     .setVersion('1.0')
     .build();
 
@@ -25,7 +19,7 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-
+  
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

@@ -6,8 +6,8 @@
       "tsx": true
     },
     "transform": {
-      "legacyDecorator": true,
-      "decoratorMetadata": true
+      "legacyDecorator": true, // Allows SWC to process these decorators in the way NestJS expects.
+      "decoratorMetadata": true //Allows SWC to generate metadata about things such as the types of parameters and properties.
     }
   }
 }
