@@ -1,7 +1,7 @@
 export enum ConfigNames {
   DATABASE_PORT = 'database.port',
   DATABASE_PASSWORD = 'database.password',
-  DTABASE_URL = 'database.url',
+  DATABASE_URL = 'database.url',
 
   CLOUDINARY_API_KEY = 'cloudinary.apiKey',
   CLOUDINARY_API_SECRET = 'cloudinary.apiSecret',
