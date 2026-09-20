@@ -1,11 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 type PendingIntent = {
   doctorId: string;
@@ -24,10 +17,10 @@ export class GuestSession {
   @Column({ type: 'varchar' })
   deviceId!: string;
 
-  @Column({type: "uuid", nullable: true})
+  @Column({ type: 'uuid', nullable: true })
   claimedByUserId!: string | null;
 
-  @Column({type: "jsonb", nullable: true})
+  @Column({ type: 'jsonb', nullable: true })
   pendingIntent!: PendingIntent | null;
 
   @CreateDateColumn()

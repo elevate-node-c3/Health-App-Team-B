@@ -1,3 +1,5 @@
+import { Doctor } from '@modules/doctors/doctor.entity';
+import { User } from '@modules/users/user.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -8,9 +10,6 @@ import {
   Unique,
   Index,
 } from 'typeorm';
-import { Doctor } from '../doctor/doctor.entity';
-import { User } from '../common/user.entity';
-
 
 @Entity('favorites')
 @Unique(['userId', 'doctorId'])

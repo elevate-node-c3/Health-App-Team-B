@@ -1,4 +1,3 @@
-
 class TrieNode {
   children = new Map<string, TrieNode>();
   doctorIds = new Set<string>();
@@ -57,10 +56,7 @@ export class Trie {
     return doctorIds;
   }
 
-  private collectDoctorIds(
-    node: TrieNode,
-    doctorIds: Set<string>,
-  ): void {
+  private collectDoctorIds(node: TrieNode, doctorIds: Set<string>): void {
     for (const doctorId of node.doctorIds) {
       doctorIds.add(doctorId);
     }
@@ -70,12 +66,7 @@ export class Trie {
     }
   }
 
-  private removeRecursive(
-    node: TrieNode,
-    value: string,
-    doctorId: string,
-    index: number,
-  ): boolean {
+  private removeRecursive(node: TrieNode, value: string, doctorId: string, index: number): boolean {
     if (index === value.length) {
       node.doctorIds.delete(doctorId);
 
@@ -87,12 +78,7 @@ export class Trie {
 
     if (!child) return false;
 
-    const shouldDeleteChild = this.removeRecursive(
-      child,
-      value,
-      doctorId,
-      index + 1,
-    );
+    const shouldDeleteChild = this.removeRecursive(child, value, doctorId, index + 1);
 
     if (shouldDeleteChild) {
       node.children.delete(character);

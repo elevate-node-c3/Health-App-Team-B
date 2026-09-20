@@ -5,11 +5,7 @@ export interface FuzzyMatchResult {
 }
 
 export class FuzzyMatcher {
-  match(
-    query: string,
-    target: string,
-    threshold = 0.88,
-  ): FuzzyMatchResult {
+  match(query: string, target: string, threshold = 0.88): FuzzyMatchResult {
     const normalizedQuery = this.normalize(query);
     const normalizedTarget = this.normalize(target);
 
@@ -83,9 +79,7 @@ export class FuzzyMatcher {
 
     transpositions = transpositions / 2;
 
-    return (
-      (matches / aLen + matches / bLen + (matches - transpositions) / matches) / 3
-    );
+    return (matches / aLen + matches / bLen + (matches - transpositions) / matches) / 3;
   }
 
   private commonPrefixLength(a: string, b: string, maxPrefix: number): number {

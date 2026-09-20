@@ -1,4 +1,4 @@
-import { AuthGuard, RolesGuard } from '@common/guards';
+import { AuthGuard, RolesGuard } from '@shared/guards';
 import { applyDecorators, UseGuards } from '@nestjs/common';
 import { Roles } from './roles.decorator';
 

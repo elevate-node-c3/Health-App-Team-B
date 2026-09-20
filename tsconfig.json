@@ -1,4 +1,5 @@
 {
+  "extends": "./tsconfig.paths.json",
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",
@@ -19,15 +20,6 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "forceConsistentCasingInFileNames": true,
-    "noFallthroughCasesInSwitch": false,
-    "paths": {
-      "@database/*": ["./src/database/*"],
-      "@models/*": ["./src/database/models/*"],
-      "@seeds/*": ["./src/database/seeds/*"],
-      "@modules/*": ["./src/modules/*"],
-      "@shared/*": ["./src/shared/*"],
-      "@config/*": ["./src/config/*"],
-      "@common/*": ["./src/common/*"]
-    }
+    "noFallthroughCasesInSwitch": false
   }
 }
