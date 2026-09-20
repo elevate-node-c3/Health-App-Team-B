@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
-
-import { HomeService } from './home/home.service';
+import { HomeService } from './home.service';
 
 @Injectable()
 export class CatalogService {
@@ -9,5 +8,4 @@ export class CatalogService {
   async getHome(user: any) {
     return this.homeService.getHome(user);
   }
-
 }

@@ -3,14 +3,15 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CatalogController } from './catalogs.controller';
 import { CatalogService } from './catalogs.service';
-import { HomeService } from './home/home.service';
+import { HomeService } from './home.service';
 import { DoctorsModule } from '@modules/doctors';
 import { ClinicsModule } from '@modules/clinics/clinics.module';
+import { UsersModule } from '@modules/users';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Article]), DoctorsModule, ClinicsModule],
+  imports: [TypeOrmModule.forFeature([Article]), DoctorsModule, ClinicsModule, UsersModule],
   controllers: [CatalogController],
-  providers: [CatalogService, HomeService,],
+  providers: [CatalogService, HomeService],
   exports: [],
 })
 export class CatalogsModule {}

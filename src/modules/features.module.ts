@@ -4,8 +4,9 @@ import { CustomerModule } from './customer/customer.module';
 import { DoctorsModule } from './doctors';
 import { ClinicsModule } from './clinics/clinics.module';
 import { UsersModule } from './users';
+import { CatalogsModule } from './catalog/catalogs.module';
 
-const modules = [AuthModule, CustomerModule, DoctorsModule, ClinicsModule, UsersModule];
+const modules = [AuthModule, CustomerModule, DoctorsModule, ClinicsModule, UsersModule, CatalogsModule];
 
 @Module({
   imports: modules,

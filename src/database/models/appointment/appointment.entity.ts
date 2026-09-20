@@ -10,7 +10,7 @@ import {
   Index,
 } from 'typeorm';
 import { DoctorClinic } from '../doctorClinic/doctoClinic.entity';
-import { AppointmentStatus } from './appointment.enum';
+import { AppointmentStatus } from '../../../common/enums/clinics/appointment.enum';
 import { User } from '@modules/users/user.entity';
 import { Doctor } from '@modules/doctors/doctor.entity';
 

@@ -5,7 +5,7 @@ import { Doctor } from './doctor.entity';
 import { BaseRepository } from '@shared/repositories';
 import { FilterDoctorDto } from '@modules/doctors/dto/filter-doctor.dto';
 import { DoctorClinic } from '@database/models';
-import { AppointmentStatus } from '@database/models/appointment/appointment.enum';
+import { AppointmentStatus } from '@common/enums/clinics/appointment.enum';
 
 @Injectable()
 export class DoctorsRepository extends BaseRepository<Doctor> {
@@ -116,25 +116,13 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
 
       .leftJoinAndSelect('appointment.doctor', 'doctor')
 
-      .leftJoinAndSelect(
-        'appointment.doctorClinic',
-        'doctorClinic',
-      )
+      .leftJoinAndSelect('appointment.doctorClinic', 'doctorClinic')
 
-      .leftJoinAndSelect(
-        'doctorClinic.clinic',
-        'clinic',
-      )
+      .leftJoinAndSelect('doctorClinic.clinic', 'clinic')
 
-      .leftJoinAndSelect(
-        'clinic.city',
-        'city',
-      )
+      .leftJoinAndSelect('clinic.city', 'city')
 
-      .leftJoinAndSelect(
-        'clinic.governorate',
-        'governorate',
-      )
+      .leftJoinAndSelect('clinic.governorate', 'governorate')
 
       .where('appointment.user_id = :userId', {
         userId,
@@ -143,10 +131,7 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
       .andWhere('appointment.appointmentDate >= CURRENT_DATE')
 
       .andWhere('appointment.status IN (:...statuses)', {
-        statuses: [
-          AppointmentStatus.PENDING,
-          AppointmentStatus.CONFIRMED,
-        ],
+        statuses: [AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED],
       })
 
       .orderBy('appointment.appointmentDate', 'ASC')
@@ -154,4 +139,5 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
 
       .getOne();
   }
+  
 }
