@@ -1,4 +1,5 @@
 import { PUBLIC, IS_GUEST_ALLOWED_KEY, REQUIRE_ACCESS_LEVEL_KEY } from '@common/decorators';
+import { ConfigNames } from '@config';
 import { UsersService } from '@modules/users';
 import {
   CanActivate,
@@ -43,7 +44,7 @@ export class AuthGuard implements CanActivate {
           email: string;
           accessLevel?: 'guest' | 'unverified' | 'verified';
         }>(authorization, {
-          secret: this.configService.get('access').jwt_secret,
+          secret: this.configService.getOrThrow(ConfigNames.JWT_SECRET)
         });
 
         const userExist = await this.usersService.findUserById(payload.id);

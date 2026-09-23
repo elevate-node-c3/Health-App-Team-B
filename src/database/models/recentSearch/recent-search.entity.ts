@@ -8,7 +8,7 @@ export class RecentSearch {
   id!: string;
 
   @Index()
-  @Column({ type: 'uuid' })
+  @Column({ type: 'varchar', length: 100 })
   ownerId!: string;
 
   @Column({ type: 'enum', enum: OwnerType })

@@ -12,7 +12,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  
+
   const config = new DocumentBuilder()
     .setTitle('Health App API')
     .setDescription('Health App API documentation')
@@ -26,7 +26,6 @@ async function bootstrap() {
       displayRequestDuration: true,
     },
   });
-
   app.use(cookieParser());
   
   await app.listen(process.env.PORT ?? 3000);
