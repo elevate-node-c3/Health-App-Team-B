@@ -1,15 +1,31 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { Injectable } from '@nestjs/common';
-import { Between, FindOptionsWhere, LessThanOrEqual, MoreThanOrEqual, Raw, Repository } from 'typeorm';
+import { Between, FindOptionsWhere, In, LessThanOrEqual, MoreThanOrEqual, Raw, Repository } from 'typeorm';
 import { Doctor } from './doctor.entity';
 import { BaseRepository } from '@shared/repositories';
 import { FilterDoctorDto } from '@modules/doctors/dto/filter-doctor.dto';
-import { DoctorClinic } from '@database/models';
+import { Appointment, DoctorClinic } from '@database/models';
 import { AppointmentStatus } from '@common/enums/clinics/appointment.enum';
+import {
+  DayOfWeek,
+  DoctorClinicWorkingHour,
+} from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
 
 @Injectable()
 export class DoctorsRepository extends BaseRepository<Doctor> {
-  constructor(@InjectRepository(Doctor) private readonly doctorRepo: Repository<Doctor>) {
+  constructor(
+    @InjectRepository(Doctor)
+    private readonly doctorRepo: Repository<Doctor>,
+
+    @InjectRepository(Appointment)
+    private readonly appointmentRepo: Repository<Appointment>,
+
+    @InjectRepository(DoctorClinic)
+    private readonly doctorClinicRepo: Repository<DoctorClinic>,
+
+    @InjectRepository(DoctorClinicWorkingHour)
+    private readonly workingHourRepo: Repository<DoctorClinicWorkingHour>,
+  ) {
     super(doctorRepo);
   }
 
@@ -111,7 +127,7 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
   }
 
   async getUpcomingAppointment(userId: string) {
-    return this.doctorRepo
+    return this.appointmentRepo
       .createQueryBuilder('appointment')
 
       .leftJoinAndSelect('appointment.doctor', 'doctor')
@@ -119,10 +135,6 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
       .leftJoinAndSelect('appointment.doctorClinic', 'doctorClinic')
 
       .leftJoinAndSelect('doctorClinic.clinic', 'clinic')
-
-      .leftJoinAndSelect('clinic.city', 'city')
-
-      .leftJoinAndSelect('clinic.governorate', 'governorate')
 
       .where('appointment.user_id = :userId', {
         userId,
@@ -139,5 +151,202 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
 
       .getOne();
   }
-  
+
+  async getDoctorProfile(doctorId: string) {
+    const doctor = await this.getOne(
+      {
+        id: doctorId,
+        isActive: true,
+      },
+      {
+        relations: {
+          doctorClinics: {
+            clinic: true,
+          },
+        },
+      },
+    );
+
+    if (!doctor) {
+      return null;
+    }
+
+    const clinics = doctor.doctorClinics.map((doctorClinic) => {
+      return {
+        id: doctorClinic.clinicId,
+        name: doctorClinic.clinic.name,
+        fee: Number(doctorClinic.fee),
+      };
+    });
+
+    return {
+      id: doctor.id,
+      name: doctor.fullName,
+      photoUrl: doctor.photoUrl,
+      title: doctor.title,
+      specialization: doctor.specialization,
+      university: doctor.university,
+      patientsCount: doctor.patientsCount,
+      yearsExperience: doctor.yearsExperience,
+      rating: Number(doctor.ratingAvg),
+      clinics,
+    };
+  }
+
+  async getDoctorAvailability(doctorId: string, clinicId: string, from: string, to: string) {
+    const doctorClinic = await this.doctorClinicRepo.findOne({
+      where: {
+        doctor: {
+          id: doctorId,
+          isActive: true,
+        },
+        clinic: {
+          id: clinicId,
+        },
+        isActive: true,
+      },
+    });
+
+    if (!doctorClinic) {
+      return null;
+    }
+
+    const workingHours = await this.workingHourRepo.find({
+      where: {
+        doctorClinic: {
+          id: doctorClinic.id,
+        },
+      },
+    });
+
+    const appointments = await this.appointmentRepo.find({
+      where: {
+        doctorClinic: {
+          id: doctorClinic.id,
+        },
+        appointmentDate: Between(from, to),
+        status: In([AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED]),
+      },
+    });
+
+    const currentDate = new Date(from);
+    const endDate = new Date(to);
+    const days: Date[] = [];
+    while (currentDate <= endDate) {
+      days.push(new Date(currentDate));
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    const weekDays: DayOfWeek[] = [
+      DayOfWeek.SUNDAY,
+      DayOfWeek.MONDAY,
+      DayOfWeek.TUESDAY,
+      DayOfWeek.WEDNESDAY,
+      DayOfWeek.THURSDAY,
+      DayOfWeek.FRIDAY,
+      DayOfWeek.SATURDAY,
+    ];
+
+    const daysResult: object[] = [];
+    const now = new Date();
+
+    const cairoTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(now);
+
+    const cairoDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo',
+    }).format(now);
+
+    days.forEach((day) => {
+      const currentDayOfWeek = weekDays[day.getDay()];
+      const workingHour = workingHours.find((workingHour) => {
+        return workingHour.dayOfWeek === currentDayOfWeek;
+      });
+
+      const morning: object[] = [];
+      const afternoon: object[] = [];
+      const night: object[] = [];
+      const date = day.toISOString().split('T')[0];
+
+      if (!workingHour) {
+        daysResult.push({ date, dayOfWeek: currentDayOfWeek, morning, afternoon, night });
+        return;
+      }
+
+      const startMinutes = timeByMinutes(workingHour.startTime);
+      const endMinutes = timeByMinutes(workingHour.endTime);
+
+      for (
+        let minutes = startMinutes;
+        minutes + doctorClinic.slotDuration <= endMinutes;
+        minutes += doctorClinic.slotDuration
+      ) {
+        const time = minutesToTime(minutes);
+
+        const isPast = date === cairoDate && time < cairoTime;
+        if (isPast) {
+          continue;
+        }
+
+        const isTaken = appointments.some((appointment) => {
+          return appointment.appointmentDate === date && normalizeTime(appointment.startTime) === time;
+        });
+
+        if (minutes < 12 * 60) {
+          morning.push({
+            time,
+            status: isTaken ? 'taken' : 'available',
+          });
+        } else if (minutes < 17 * 60) {
+          afternoon.push({
+            time,
+            status: isTaken ? 'taken' : 'available',
+          });
+        } else {
+          night.push({
+            time,
+            status: isTaken ? 'taken' : 'available',
+          });
+        }
+        // slots.push({
+        //   time,
+        //   status: isTaken ? 'taken' : 'available',
+        // });
+      }
+
+      daysResult.push({ date, dayOfWeek: currentDayOfWeek, morning, afternoon, night });
+    });
+
+    function normalizeTime(time: string) {
+      return time.slice(0, 5);
+    }
+
+    function timeByMinutes(time: string) {
+      const [hours, minutes] = time.split(':');
+
+      const hourNumber = Number(hours);
+      const minuteNumber = Number(minutes);
+
+      const totalMinutes = hourNumber * 60 + minuteNumber;
+
+      return totalMinutes;
+    }
+
+    function minutesToTime(totalMinutes: number) {
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    }
+
+    return {
+      clinicId: doctorClinic.clinicId,
+      fee: Number(doctorClinic.fee),
+      days: daysResult,
+    };
+  }
 }

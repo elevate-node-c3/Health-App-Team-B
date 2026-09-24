@@ -43,6 +43,12 @@ export class DoctorClinic {
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
 
+  @Column({
+    type: 'integer',
+    default: 30,
+  })
+  slotDuration!: number;
+
   @CreateDateColumn()
   createdAt!: Date;
 

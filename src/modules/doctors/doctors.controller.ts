@@ -1,7 +1,7 @@
 import { AllowGuest, Public } from '@common/decorators';
-import { Controller, Get, ParseEnumPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseEnumPipe, Query, UseGuards } from '@nestjs/common';
 import { DoctorsService } from './doctors.service';
-import { FilterDoctorSchema, type FilterDoctorDto } from './dto';
+import { type DoctorAvailabilityDto, DoctorAvailabilitySchema, FilterDoctorSchema, type FilterDoctorDto } from './dto';
 import { DoctorSpecialization } from '@common/enums';
 import { Owner } from '@common/decorators/owner.decorator';
 import type { RequestOwner } from '@common/decorators/owner.decorator';
@@ -46,5 +46,21 @@ export class DoctorsController {
       this.logger.error(`Failed to save recent search for ${owner.ownerType}:${owner.ownerId}`, err);
     });
     return results;
+  }
+
+  @Public()
+  @Get(':doctorId')
+  async getDoctorProfile(@Param('doctorId') doctorId: string) {
+    return this.doctorsService.getDoctorProfile(doctorId);
+  }
+
+  @Public()
+  @Get(':doctorId/availability')
+  async getDoctorAvailability(
+    @Param('doctorId') doctorId: string,
+    @Query({ schema: DoctorAvailabilitySchema })
+    dto: DoctorAvailabilityDto,
+  ) {
+    return this.doctorsService.getDoctorAvailability(doctorId, dto.clinicId, dto.from, dto.to);
   }
 }

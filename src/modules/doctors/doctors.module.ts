@@ -7,11 +7,13 @@ import { DoctorsRepository } from './doctors.repository';
 import { DoctorsService } from './doctors.service';
 import { CustomerModule } from '@modules/customer/customer.module';
 import { UsersModule } from '@modules/users';
+import { DoctorClinic } from '@database';
+import { DoctorClinicWorkingHour } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Doctor, Appointment]), CustomerModule, UsersModule],
+  imports: [TypeOrmModule.forFeature([Doctor, Appointment,DoctorClinic,DoctorClinicWorkingHour,]), CustomerModule, UsersModule],
   controllers: [DoctorsController],
-  providers: [DoctorsService, DoctorsRepository],
+  providers: [DoctorsService, DoctorsRepository,],
   exports: [DoctorsService],
 })
 export class DoctorsModule {}

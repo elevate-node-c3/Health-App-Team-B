@@ -59,6 +59,13 @@ export class Appointment {
   })
   status!: AppointmentStatus;
 
+  // @Column({
+  //   type: 'numeric',
+  //   precision: 10,
+  //   scale: 2,
+  // })
+  // fee!: number;
+
   @CreateDateColumn()
   createdAt!: Date;
 
