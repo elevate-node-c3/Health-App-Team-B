@@ -2,9 +2,10 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { FavoriteDto } from './dto/favorite.dto';
-import { Doctor, Favorite } from '@database/models';
+import {  Favorite } from '@database/models';
 import { RabbitMQService } from '@common/messaging/messaging.service';
 import { randomUUID } from 'crypto';
+import { Doctor } from '@modules/doctors';
 
 
 @Injectable()
