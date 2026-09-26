@@ -8,7 +8,7 @@ import { TokenModule } from '@modules/auth/token';
 import { UsersModule } from '@modules/users';
 import { Favorite, RecentSearch } from '@database';
 import { FavoriteService } from './favorite.service';
-import { FavoriteRepository } from '@database/models/favorits/Favorite.repository';
+import { FavoriteRepository } from '@modules/favorite/Favorite.repository';
 import { RecentSearchRepository } from '@database/models/recentSearch/recent-search.repository';
 
 @Module({
