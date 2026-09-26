@@ -10,26 +10,21 @@ export class FavoriteRepository extends BaseRepository<Favorite> {
     super(favoriteRepo);
   }
 
-  async delete (id: string): Promise<void> {
-    await this.favoriteRepo.delete(id);
-  }
-
-    async deleteByUserAndDoctor(userId: string, doctorId: string): Promise<boolean> {
-    const result = await this.favoriteRepo.delete({ userId, doctorId });
+  async deleteByUserAndDoctor(userId: string, doctorId: string): Promise<boolean> {
+    const result = await this.favoriteRepo
+      .createQueryBuilder()
+      .delete()
+      .where('user_id = :userId AND doctor_id = :doctorId', { userId, doctorId })
+      .execute();
     return (result.affected ?? 0) > 0;
   }
 
-  async getByUserAndDoctors(
-    userId: string,
-    doctorIds: string[],
-  ): Promise<Favorite[]> {
-    if (!doctorIds.length) {
-      return [];
-    }
+  async getByUserAndDoctors(userId: string, doctorIds: string[]): Promise<Favorite[]> {
+    if (!doctorIds.length) return [];
 
     return this.findMany({
-      userId,
-      doctorId: In(doctorIds),
+      user: { id: userId },
+      doctor: { id: In(doctorIds) },
     });
   }
 }

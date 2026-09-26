@@ -1,13 +1,9 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { FavoriteDto } from './dto/favorite.dto';
-import {  Favorite } from '@database/models';
-import { RabbitMQService } from '@common/messaging/messaging.service';
+import { RabbitMQService } from '../../infrastructure/messaging/messaging.service';
 import { DoctorsService } from '@modules/doctors';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { Doctor } from '@modules/doctors';
+import { FavoriteDto } from './dto/favorite.dto';
+import { FavoriteRepository } from './Favorite.repository';
 
 
 @Injectable()
@@ -22,21 +18,26 @@ export class FavoriteService {
     const { doctorId } = doctorDto;
     const doctor = await this.doctorsService.findOneById(doctorId);
 
-    if (!doctor) throw new NotFoundException('Doctor not found');
-
-    const isExist = await this.favoriteRepository.getOne({ userId, doctorId });
-
-    if (isExist) throw new NotFoundException('Favorite already exists');
-
-    const favorite = await this.favoriteRepository.create({ userId, doctorId });
-
-    this.rabbitMQService.emit('doctor.favorited', {
-      eventId: randomUUID(),
-      userId,
-      doctorId,
+    const isExist = await this.favoriteRepository.getOne({
+      user: { id: userId },
+      doctor: { id: doctor.id },
     });
 
-    return favorite;
+    if (isExist) throw new ConflictException('Favorite already exists');
+
+    const favorite = await this.favoriteRepository.create({
+      user: { id: userId },
+      doctor: { id: doctorId },
+    });
+
+    const deleted = await this.favoriteRepository.deleteByUserAndDoctor(userId, doctorId);
+    if (!deleted) throw new NotFoundException('Favorite not found');
+
+
+    return this.favoriteRepository.findMany(
+      { user: { id: userId } },
+      { relations: { doctor: true } },
+    );
   }
 
   async delete(userId: string, doctorDto: FavoriteDto) {
