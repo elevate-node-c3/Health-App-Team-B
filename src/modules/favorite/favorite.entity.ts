@@ -9,6 +9,7 @@ import {
   CreateDateColumn,
   Unique,
   Index,
+  RelationId,
 } from 'typeorm';
 
 @Entity('favorites')
@@ -17,21 +18,21 @@ export class Favorite {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Index()
-  @Column({ type: 'uuid' })
-  userId!: string;
 
   @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: 'user_id' })
   user!: User;
 
-  @Index()
-  @Column({ type: 'uuid' })
-  doctorId!: string;
+  @RelationId((favorite: Favorite) => favorite.user)
+  userId!: string;
+
 
   @ManyToOne(() => Doctor, { nullable: false })
   @JoinColumn({ name: 'doctor_id' })
   doctor!: Doctor;
+
+  @RelationId((favorite: Favorite) => favorite.doctor)
+  doctorId!: string;
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -258,4 +258,11 @@ export class DoctorsService implements OnModuleInit {
       },
     };
   }
+
+  async findOneById(id: string) {
+    const doctor = await this.doctorRepository.getOne({ id });
+    if (!doctor) throw new NotFoundException('Doctor not found');
+    return doctor;
+  }
+
 }
