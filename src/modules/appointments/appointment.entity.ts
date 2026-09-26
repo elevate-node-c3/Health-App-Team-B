@@ -71,6 +71,11 @@ export class Appointment {
   @Column({ type: 'varchar', length: 255, nullable: true })
   paymentId!: string | null;
 
+    // true = the outcome came from the 2-minute grace quote, not from the live 24h check
+  @Column({ type: 'boolean', default: false })
+  cancellationQuoteHonoured!: boolean;
+  
+  
   // All empty until the appointment is cancelled.
   @Column({ type: 'timestamptz', nullable: true })
   cancelledAt!: Date | null;

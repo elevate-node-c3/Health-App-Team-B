@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { AppointmentsService } from './appointments.service';
 import { AppointmentsController } from './appointments.controller';
-import { Appointment } from './appointment.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Refund } from '@database';
+import { Appointment } from './appointment.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Appointment])],
+  imports: [TypeOrmModule.forFeature([Appointment, Refund])],
   controllers: [AppointmentsController],
   providers: [AppointmentsService],
 })
