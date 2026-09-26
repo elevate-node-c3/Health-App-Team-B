@@ -1,9 +1,14 @@
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { FavoriteDto } from './dto/favorite.dto';
+import {  Favorite } from '@database/models';
 import { RabbitMQService } from '@common/messaging/messaging.service';
 import { DoctorsService } from '@modules/doctors';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { FavoriteDto } from './dto/favorite.dto';
-import { FavoriteRepository } from './Favorite.repository';
+import { Doctor } from '@modules/doctors';
+
 
 @Injectable()
 export class FavoriteService {

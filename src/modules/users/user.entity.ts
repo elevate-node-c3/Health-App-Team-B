@@ -1,5 +1,7 @@
 import { UserGender } from '@common/enums/users/user-gender.enum';
 import { UserRole } from '@common/enums';
+import { SavedCard } from '@database/models/card/saveCard.entity';
+
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -8,6 +10,7 @@ import {
   UpdateDateColumn,
   TableInheritance,
   Index,
+  OneToMany
 } from 'typeorm';
 
 @Entity('users')
@@ -50,6 +53,9 @@ export class User {
 
   @Column({ type: 'boolean', default: false })
   isVerified?: boolean;
+
+  @OneToMany(() => SavedCard, (savedCard) => savedCard.user)
+  savedCards!: SavedCard[];
 
   @CreateDateColumn()
   createdAt!: Date;
