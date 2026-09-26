@@ -1,20 +1,18 @@
-import { Module } from '@nestjs/common';
-import { CustomerService } from './customer.service';
-import { CustomerController } from './customer.controller';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Customer } from './customer.entity';
-import { CustomerRepository } from './customer.repository';
+import { RecentSearch } from '@database';
+import { RecentSearchRepository } from '@database/models/recentSearch/recent-search.repository';
 import { TokenModule } from '@modules/auth/token';
 import { UsersModule } from '@modules/users';
-import { Favorite, RecentSearch } from '@database';
-import { FavoriteService } from './favorite.service';
-import { FavoriteRepository } from '@modules/favorite/Favorite.repository';
-import { RecentSearchRepository } from '@database/models/recentSearch/recent-search.repository';
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { CustomerController } from './customer.controller';
+import { Customer } from './customer.entity';
+import { CustomerRepository } from './customer.repository';
+import { CustomerService } from './customer.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Customer, Favorite, RecentSearch]), TokenModule, UsersModule],
+  imports: [TypeOrmModule.forFeature([Customer, RecentSearch]), TokenModule, UsersModule],
   controllers: [CustomerController],
-  providers: [CustomerService, CustomerRepository, FavoriteService, FavoriteRepository, RecentSearchRepository],
+  providers: [CustomerService, CustomerRepository, RecentSearchRepository],
   exports: [CustomerService],
 })
 export class CustomerModule {}
