@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreateAppointmentDto } from './dto/create-appointment.dto';
-import { UpdateAppointmentDto } from './dto/update-appointment.dto';
+import { CreateAppointmentDto } from './dto/appointment-id.dto';
+import { UpdateAppointmentDto } from './dto/cancel-appointment.dto';
 
 @Injectable()
 export class AppointmentsService {

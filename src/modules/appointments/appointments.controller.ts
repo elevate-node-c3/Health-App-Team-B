@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { AppointmentsService } from './appointments.service';
-import { CreateAppointmentDto } from './dto/create-appointment.dto';
-import { UpdateAppointmentDto } from './dto/update-appointment.dto';
+import { CreateAppointmentDto } from './dto/appointment-id.dto';
+import { UpdateAppointmentDto } from './dto/cancel-appointment.dto';
 
 @Controller('appointments')
 export class AppointmentsController {
