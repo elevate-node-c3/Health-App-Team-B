@@ -3,33 +3,30 @@ import { User } from '@modules/users/user.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,
-  Column,
   ManyToOne,
   JoinColumn,
   CreateDateColumn,
   Unique,
-  Index,
   RelationId,
+  type Relation,
 } from 'typeorm';
 
 @Entity('favorites')
-@Unique(['userId', 'doctorId'])
+@Unique(['user', 'doctor']) // relation names, not the @RelationId fields
 export class Favorite {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-
-  @ManyToOne(() => User, { nullable: false })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
-  user!: User;
+  user!: Relation<User>;
 
   @RelationId((favorite: Favorite) => favorite.user)
   userId!: string;
 
-
-  @ManyToOne(() => Doctor, { nullable: false })
+  @ManyToOne(() => Doctor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'doctor_id' })
-  doctor!: Doctor;
+  doctor!: Relation<Doctor>;
 
   @RelationId((favorite: Favorite) => favorite.doctor)
   doctorId!: string;

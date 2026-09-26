@@ -1,4 +1,4 @@
-import { User } from '@modules/users';
+import { User } from '@modules/users/user.entity'
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -7,6 +7,7 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  type Relation,
 } from 'typeorm';
 
 
@@ -23,7 +24,7 @@ export class SavedCard {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'user_id' })
-  user!: User;
+  user!: Relation<User>;
 
   @Column({ unique: true })
   gatewayToken!: string;
