@@ -74,7 +74,6 @@ export class DoctorsService implements OnModuleInit {
       map.set(candidate.doctorId, candidate);
     }
   }
-  
 
   private tokenize(value: string): string[] {
     const trimmed = value.trim();
@@ -232,7 +231,7 @@ export class DoctorsService implements OnModuleInit {
   getTopDoctors() {
     return this.doctorRepository.getTopDoctors();
   }
-  
+
   getUpcomingAppointment(userId: string) {
     return this.doctorRepository.getUpcomingAppointment(userId);
   }
@@ -259,10 +258,18 @@ export class DoctorsService implements OnModuleInit {
     };
   }
 
+  async getDoctorProfile(doctorId: string) {
+    return this.doctorRepository.getDoctorProfile(doctorId);
+  }
+
+  async getDoctorAvailability(doctorId: string, clinicId: string, from: string, to: string) {
+    return this.doctorRepository.getDoctorAvailability(doctorId, clinicId, from, to);
+  }
   async findOneById(id: string) {
     const doctor = await this.doctorRepository.getOne({ id });
     if (!doctor) throw new NotFoundException('Doctor not found');
     return doctor;
   }
-
 }
+
+

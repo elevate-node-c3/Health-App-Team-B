@@ -29,7 +29,6 @@ export class AuthGuard implements CanActivate {
 
       const request = context.switchToHttp().getRequest();
       const { authorization } = request.headers;
-      console.log(authorization);
       
       const deviceId = request.headers['x-device-id'] as string;
 

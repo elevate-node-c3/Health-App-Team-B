@@ -33,7 +33,7 @@ export class HomeService {
 
     // loged in ueer
     const [doctorsWithFavorite, appointment] = await Promise.all([
-      this.articleService.getArticles(),
+      this.doctorService.getTopDoctors(),
       this.doctorService.getUpcomingAppointment(user.id),
     ]);
 
@@ -67,6 +67,29 @@ export class HomeService {
 
     return user?.isGuest ? 'Good Evening' : `Good Evening, ${user.userName}`;
   }
+
+
+  //   private async addFavoritesToDoctors(doctors: any[], userId: string) {
+  //   if (!doctors.length) {
+  //     return doctors;
+  //   }
+
+  //   const doctorIds = doctors.map((doctor) => doctor.id);
+
+  //   const favorites = await this.favoriteRepository.getByUserAndDoctors(
+  //     userId,
+  //     doctorIds,
+  //   );
+
+  //   const favoriteDoctorIds = new Set(
+  //     favorites.map((favorite) => favorite.doctorId),
+  //   );
+
+  //   return doctors.map((doctor) => ({
+  //     ...doctor,
+  //     isFavorited: favoriteDoctorIds.has(doctor.id),
+  //   }));
+  // }
 
 
 
