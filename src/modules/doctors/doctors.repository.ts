@@ -4,12 +4,13 @@ import { Between, FindOptionsWhere, In, LessThanOrEqual, MoreThanOrEqual, Raw, R
 import { Doctor } from './doctor.entity';
 import { BaseRepository } from '@shared/repositories';
 import { FilterDoctorDto } from '@modules/doctors/dto/filter-doctor.dto';
-import { Appointment, DoctorClinic } from '@database/models';
+import { DoctorClinic } from '@database/models';
 import { AppointmentStatus } from '@common/enums/clinics/appointment.enum';
 import {
   DayOfWeek,
   DoctorClinicWorkingHour,
 } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
+import { Appointment } from '@modules/appointments/appointment.entity';
 
 @Injectable()
 export class DoctorsRepository extends BaseRepository<Doctor> {

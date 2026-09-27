@@ -14,7 +14,10 @@
       "@config/*": ["./src/config/*"],
 
       "@common": ["./src/common/index"],
-      "@common/*": ["./src/common/*"]
+      "@common/*": ["./src/common/*"],
+
+      "@infrastructure": ["./src/infrastructure/index"],
+      "@infrastructure/*": ["./src/infrastructure/*"]
     }
   }
 }

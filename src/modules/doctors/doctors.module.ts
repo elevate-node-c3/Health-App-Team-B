@@ -1,4 +1,3 @@
-import { Appointment } from '@database/models/appointment/appointment.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Doctor } from './doctor.entity';
@@ -9,9 +8,10 @@ import { CustomerModule } from '@modules/customer/customer.module';
 import { UsersModule } from '@modules/users';
 import { DoctorClinic } from '@database';
 import { DoctorClinicWorkingHour } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
+import { Appointment } from '@modules/appointments/appointment.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Doctor, Appointment,DoctorClinic,DoctorClinicWorkingHour,]), CustomerModule, UsersModule],
+  imports: [TypeOrmModule.forFeature([Doctor,DoctorClinic,DoctorClinicWorkingHour,Appointment]), CustomerModule, UsersModule],
   controllers: [DoctorsController],
   providers: [DoctorsService, DoctorsRepository,],
   exports: [DoctorsService],
