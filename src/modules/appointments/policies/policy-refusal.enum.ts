@@ -13,7 +13,7 @@ export enum PolicyRefusal {
   NOT_RESCHEDULABLE_STATUS = 'Only confirmed appointments can be rescheduled',
   ALREADY_RESCHEDULED = 'An appointment can only be rescheduled once',
   TOO_LATE_TO_RESCHEDULE = 'Appointments can only be rescheduled 24 hours or more before they start',
-
+  ONLY_TIME_CAN_CHANGE = 'Rescheduling only changes the time. To change the doctor or clinic, cancel and book again',
   // new slot
   SLOT_IN_PAST = 'The new time is in the past',
   SLOT_OUT_OF_RANGE = 'The new time is too far in the future',

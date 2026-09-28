@@ -1,27 +1,41 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { randomUUID } from 'crypto';
 import { DataSource, IsNull, QueryFailedError } from 'typeorm';
-import { AppointmentStatus, CANCELLATION_TOAST, CancellationType, CancelledBy } from '@common/enums';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AppointmentStatus, CANCELLATION_TOAST, CancellationType, CancelledBy, RefundStatus } from '@common/enums';
 import { CancellationQuote } from '@common/constant/appointments/cancellation-quote.constant';
 import { Refund, RefundRepository } from '@database';
+import { DayOfWeek } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
 import { Appointment } from './appointment.entity';
 import { AppointmentRepository } from './appointment.repository';
 import { CancelAppointmentDto, RescheduleAppointmentDto } from './dto';
+import {
+  AppointmentCancelledEvent,
+  AppointmentRescheduledEvent,
+  RefundIssuedEvent,
+  RefundSettledEvent,
+} from './events';
 import { PolicyRefusal } from './policies/policy-refusal.enum';
 import {
   BOOKING_HORIZON_MS,
   CANCELLATION_GRACE_MS,
   FREE_CANCELLATION_WINDOW_MS,
+  MINUTE_MS,
   RESCHEDULE_WINDOW_MS,
 } from './policies/policy.constant';
+import { FakeRefundProvider } from './refunds/fake-refund.provider';
 
 @Injectable()
 export class AppointmentsService {
+  private readonly logger = new Logger(AppointmentsService.name);
+
   constructor(
     private readonly appointmentRepository: AppointmentRepository,
     private readonly refundRepository: RefundRepository,
+    private readonly refundProvider: FakeRefundProvider,
+    private readonly eventEmitter: EventEmitter2,
     private readonly dataSource: DataSource,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
@@ -67,17 +81,12 @@ export class AppointmentsService {
     const appointment = await this.appointmentRepository.findOwnedWithDetails(appointmentId, userId);
     if (!appointment) throw new NotFoundException(PolicyRefusal.APPOINTMENT_NOT_FOUND);
 
-    // A second tap or a second device: answer with the result of the first cancel, not an error.
-    if (appointment.status === AppointmentStatus.CANCELLED) return this.toCancelResponse(appointment);
-
-    // Checked again at confirm time. A quote never overrides this.
     const now = new Date();
     this.checkCanCancel(appointment, now);
 
     const { cancellationType, quoteHonoured } = await this.getFinalCancelType(appointment, userId, dto.quoteId, now);
 
-    await this.dataSource.transaction(async (manager) => {
-      // Only succeeds if nobody changed the appointment since we read it (another cancel, or a reschedule).
+    const refund = await this.dataSource.transaction(async (manager) => {
       const result = await manager.update(
         Appointment,
         { id: appointment.id, status: AppointmentStatus.CONFIRMED, startsAt: appointment.startsAt },
@@ -89,19 +98,33 @@ export class AppointmentsService {
           cancellationQuoteHonoured: quoteHonoured,
         },
       );
-      if (result.affected === 0) return; // someone else got there first, the reload below tells us who
+
+      if (result.affected === 0) throw new ConflictException(PolicyRefusal.APPOINTMENT_CHANGED);
 
       const paid = Number(appointment.paidAmount ?? 0);
       if (cancellationType === CancellationType.FREE && paid > 0) {
-        await manager.save(
+        return manager.save(
           Refund,
           manager.create(Refund, { appointment: { id: appointment.id }, amount: paid.toFixed(2) }),
         );
       }
+      return null;
     });
 
-    // Reload to answer with what is really saved. If another request got there first:
-    // another cancel → same result as a double tap; a reschedule → conflict.
+    this.eventEmitter.emit(
+      'appointment.cancelled',
+      new AppointmentCancelledEvent(
+        appointment.id,
+        userId,
+        appointment.doctorClinic.id,
+        appointment.startsAt,
+        cancellationType,
+        now,
+      ),
+    );
+
+    if (refund) await this.sendRefund(refund, appointment);
+
     const latest = await this.appointmentRepository.findOwnedWithDetails(appointmentId, userId);
     if (!latest || latest.status !== AppointmentStatus.CANCELLED) {
       throw new ConflictException(PolicyRefusal.APPOINTMENT_CHANGED);
@@ -115,29 +138,17 @@ export class AppointmentsService {
     if (!appointment) throw new NotFoundException(PolicyRefusal.APPOINTMENT_NOT_FOUND);
 
     const newStartsAt = new Date(dto.newStartsAt);
-
-    // Same request sent twice (double tap / retry): it is already at the new time, answer with the same success.
-    if (
-      appointment.status === AppointmentStatus.CONFIRMED &&
-      appointment.rescheduledAt &&
-      appointment.startsAt.getTime() === newStartsAt.getTime()
-    ) {
-      return this.toRescheduleResponse(appointment);
-    }
-
     const now = new Date();
     this.checkCanReschedule(appointment, newStartsAt, now);
+    await this.checkSlotOffered(appointment, newStartsAt);
 
-    // Keep the same length, and move the Cairo local copies together with the UTC time.
     const duration = appointment.endsAt.getTime() - appointment.startsAt.getTime();
     const newEndsAt = new Date(newStartsAt.getTime() + duration);
-    const start = this.toCairo(newStartsAt);
-    const end = this.toCairo(newEndsAt);
+    const start = this.toCairoDateAndTime(newStartsAt);
+    const end = this.toCairoDateAndTime(newEndsAt);
 
     try {
-      // One UPDATE on the same row: the new time is taken and the old one released together.
-      // Only succeeds if it is still confirmed, still at the old time, and never rescheduled.
-      await this.appointmentRepository.updateAll(
+      const affected = await this.appointmentRepository.updateAll(
         {
           id: appointment.id,
           status: AppointmentStatus.CONFIRMED,
@@ -154,22 +165,44 @@ export class AppointmentsService {
           previousStartsAt: appointment.startsAt,
         },
       );
+
+      if (affected === 0) throw new ConflictException(PolicyRefusal.APPOINTMENT_CHANGED);
     } catch (error) {
-      // The unique index refused it: another active appointment already holds this doctor + time.
-      // The update failed as a whole, so the original appointment is untouched.
       if (error instanceof QueryFailedError && (error.driverError as any)?.code === '23505') {
         throw new ConflictException(PolicyRefusal.SLOT_TAKEN);
       }
       throw error;
     }
 
-    // Reload to answer with what is really saved. If it is not at the new time, another request changed it first.
+    this.eventEmitter.emit(
+      'appointment.rescheduled',
+      new AppointmentRescheduledEvent(
+        appointment.id,
+        userId,
+        appointment.doctorClinic.id,
+        appointment.startsAt,
+        newStartsAt,
+        now,
+      ),
+    );
+
     const latest = await this.appointmentRepository.findOwnedWithDetails(appointmentId, userId);
     if (!latest || latest.startsAt.getTime() !== newStartsAt.getTime()) {
       throw new ConflictException(PolicyRefusal.APPOINTMENT_CHANGED);
     }
 
     return this.toRescheduleResponse(latest);
+  }
+
+  async settleRefund(refundId: string) {
+    const settledAt = new Date();
+    const affected = await this.refundRepository.updateAll(
+      { id: refundId, status: RefundStatus.PENDING },
+      { status: RefundStatus.SETTLED, settledAt },
+    );
+    if (affected === 0) return;
+
+    this.eventEmitter.emit('refund.settled', new RefundSettledEvent(refundId, settledAt));
   }
 
   private checkCanCancel(appointment: Appointment, now: Date) {
@@ -199,7 +232,6 @@ export class AppointmentsService {
       throw new ConflictException(PolicyRefusal.ALREADY_RESCHEDULED);
     }
 
-    // BR-25: measured on the CURRENT time. The new time itself may be less than 24h away.
     if (appointment.startsAt.getTime() - now.getTime() < RESCHEDULE_WINDOW_MS) {
       throw new ConflictException(PolicyRefusal.TOO_LATE_TO_RESCHEDULE);
     }
@@ -214,6 +246,31 @@ export class AppointmentsService {
 
     if (newStartsAt.getTime() === appointment.startsAt.getTime()) {
       throw new ConflictException(PolicyRefusal.SAME_SLOT);
+    }
+  }
+
+  // The new time must be a real slot: an active doctor at an active clinic, inside that day's
+  // working hours, and on the slot grid
+  private async checkSlotOffered(appointment: Appointment, newStartsAt: Date) {
+    const { doctor, doctorClinic } = appointment;
+
+    const bookable = doctor.isActive && doctorClinic.isActive && doctorClinic.clinic.isActive;
+    if (!bookable) throw new BadRequestException(PolicyRefusal.SLOT_NOT_OFFERED);
+
+    const newStart = this.toCairoDateAndTime(newStartsAt);
+    const workingHour = await this.appointmentRepository.findWorkingHour(doctorClinic.id, newStart.dayOfWeek);
+    if (!workingHour) throw new BadRequestException(PolicyRefusal.SLOT_NOT_OFFERED);
+
+    const slotStart = this.toMinutes(newStart.time);
+    const dayStart = this.toMinutes(workingHour.startTime);
+    const dayEnd = this.toMinutes(workingHour.endTime);
+
+    const onWholeMinute = newStartsAt.getTime() % MINUTE_MS === 0;
+    const insideHours = slotStart >= dayStart && slotStart + doctorClinic.slotDuration <= dayEnd;
+    const onSlotGrid = (slotStart - dayStart) % doctorClinic.slotDuration === 0;
+
+    if (!onWholeMinute || !insideHours || !onSlotGrid) {
+      throw new BadRequestException(PolicyRefusal.SLOT_NOT_OFFERED);
     }
   }
 
@@ -232,6 +289,24 @@ export class AppointmentsService {
     }
 
     return { cancellationType: this.getCancelType(appointment.startsAt, now), quoteHonoured: false };
+  }
+
+  private async sendRefund(refund: Refund, appointment: Appointment) {
+    try {
+      const { providerRefundId } = await this.refundProvider.refund(appointment.paymentId, refund.amount, refund.id);
+      await this.refundRepository.updateOne({ id: refund.id }, { providerRefundId, attempts: refund.attempts + 1 });
+      this.eventEmitter.emit(
+        'refund.issued',
+        new RefundIssuedEvent(refund.id, appointment.id, refund.amount, providerRefundId),
+      );
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Refund ${refund.id} failed: ${reason}`);
+      await this.refundRepository.updateOne(
+        { id: refund.id },
+        { status: RefundStatus.FAILED, failureReason: reason, attempts: refund.attempts + 1 },
+      );
+    }
   }
 
   // Called after the appointment is cancelled, so it can read the refund from the database.
@@ -263,23 +338,33 @@ export class AppointmentsService {
     };
   }
 
-  // >= means exactly 24h counts as free. Real elapsed time (UTC), so daylight saving cannot shift it.
   private getCancelType(startsAt: Date, now: Date): CancellationType {
     const timeLeft = startsAt.getTime() - now.getTime();
     return timeLeft >= FREE_CANCELLATION_WINDOW_MS ? CancellationType.FREE : CancellationType.LATE_NO_REFUND;
   }
 
-  // appointmentDate / startTime / endTime are Cairo local copies for display, so they must follow the new UTC time.
-  private toCairo(date: Date) {
+  // Converts a UTC moment to Cairo local date, time and weekday.
+  private toCairoDateAndTime(utcDate: Date) {
+    const cairoDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }); // en-CA writes "2026-10-05"
+    const cairoTime = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    const cairoDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', weekday: 'long' }); // "Saturday"
+
     return {
-      date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(date), // "2026-10-05"
-      time: new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Africa/Cairo',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      }).format(date), // "10:30"
+      date: cairoDate.format(utcDate),
+      time: cairoTime.format(utcDate),
+      dayOfWeek: cairoDay.format(utcDate).toUpperCase() as DayOfWeek, // "SATURDAY", same as the DayOfWeek enum
     };
+  }
+
+  // "09:30" or "09:30:00" -> 570
+  private toMinutes(time: string) {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
   }
 
   private quoteKey(quoteId: string) {

@@ -1,4 +1,4 @@
-const MINUTE_MS = 60 * 1000; // 1 minute in milliseconds
+export const MINUTE_MS = 60 * 1000; // 1 minute in milliseconds
 const HOUR_MS = 60 * MINUTE_MS; // 1 hour in milliseconds
 const DAY_MS = 24 * HOUR_MS; // 1 day in milliseconds
 
