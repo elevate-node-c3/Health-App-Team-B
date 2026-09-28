@@ -38,4 +38,4 @@ export class AppointmentsController {
   ) {
     return this.appointmentsService.reschedule(userId, params.id, dto);
   }
-}
+}``
