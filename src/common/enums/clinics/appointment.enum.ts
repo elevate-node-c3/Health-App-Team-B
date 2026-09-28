@@ -21,3 +21,10 @@ export enum RefundStatus {
   SETTLED = 'settled',
   FAILED = 'failed',
 }
+
+
+export const CANCELLATION_TOAST = {
+  [CancellationType.FREE]: 'Cancelled successfully! No fees will be charged.',
+  [CancellationType.LATE_NO_REFUND]:
+    'Appointment cancelled! No refund available as cancellation was made less than 24 hours before the scheduled time.',
+};
