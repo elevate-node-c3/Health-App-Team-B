@@ -7,6 +7,7 @@ export enum PolicyRefusal {
   MARKED_NO_SHOW = 'Appointment was marked as a no-show',
   PAYMENT_IN_PROGRESS = 'Payment is still being confirmed, please try again shortly',
   ALREADY_STARTED = 'Appointment has already started',
+  APPOINTMENT_CHANGED = 'Appointment was changed at the same time, please refresh and try again',
 
   // reschedule
   NOT_RESCHEDULABLE_STATUS = 'Only confirmed appointments can be rescheduled',
