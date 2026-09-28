@@ -4,10 +4,11 @@ import { AppointmentsController } from './appointments.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Refund } from '@database';
 import { Appointment } from './appointment.entity';
+import { AppointmentRepository } from './appointment.repository';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Appointment, Refund])],
   controllers: [AppointmentsController],
-  providers: [AppointmentsService],
+  providers: [AppointmentsService, AppointmentRepository],
 })
 export class AppointmentsModule {}
