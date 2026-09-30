@@ -1,6 +1,6 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { Injectable } from '@nestjs/common';
-import { Between, FindOptionsWhere, In, LessThanOrEqual, MoreThanOrEqual, Raw, Repository } from 'typeorm';
+import { Between, FindOptionsWhere, In, LessThanOrEqual, MoreThan, MoreThanOrEqual, Raw, Repository } from 'typeorm';
 import { Doctor } from './doctor.entity';
 import { BaseRepository } from '@shared/repositories';
 import { FilterDoctorDto } from '@modules/doctors/dto/filter-doctor.dto';
@@ -11,6 +11,7 @@ import {
   DoctorClinicWorkingHour,
 } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
 import { Appointment } from '@modules/appointments/appointment.entity';
+import { AppointmentHold, AppointmentHoldStatus } from '@modules/appointment-holds/appointment-hold.entity';
 
 @Injectable()
 export class DoctorsRepository extends BaseRepository<Doctor> {
@@ -26,6 +27,9 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
 
     @InjectRepository(DoctorClinicWorkingHour)
     private readonly workingHourRepo: Repository<DoctorClinicWorkingHour>,
+
+    @InjectRepository(AppointmentHold)
+    private readonly appointmentHoldRepo: Repository<AppointmentHold>,
   ) {
     super(doctorRepo);
   }
@@ -230,6 +234,17 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
       },
     });
 
+    const activeHolds = await this.appointmentHoldRepo.find({
+      where: {
+        doctorClinic: {
+          id: doctorClinic.id,
+        },
+        appointmentDate: Between(from, to),
+        status: AppointmentHoldStatus.ACTIVE,
+        expiresAt: MoreThan(new Date()),
+      },
+    });
+
     const currentDate = new Date(from);
     const endDate = new Date(to);
     const days: Date[] = [];
@@ -293,9 +308,13 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
           continue;
         }
 
-        const isTaken = appointments.some((appointment) => {
-          return appointment.appointmentDate === date && normalizeTime(appointment.startTime) === time;
-        });
+        const isTaken =
+          appointments.some((appointment) => {
+            return appointment.appointmentDate === date && normalizeTime(appointment.startTime) === time;
+          }) ||
+          activeHolds.some((hold) => {
+            return hold.appointmentDate === date && normalizeTime(hold.startTime) === time;
+          });
 
         if (minutes < 12 * 60) {
           morning.push({
@@ -313,10 +332,6 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
             status: isTaken ? 'taken' : 'available',
           });
         }
-        // slots.push({
-        //   time,
-        //   status: isTaken ? 'taken' : 'available',
-        // });
       }
 
       daysResult.push({ date, dayOfWeek: currentDayOfWeek, morning, afternoon, night });

@@ -6,4 +6,5 @@ allowBuilds:
   '@swc/core': false
   bcrypt: false
   esbuild: false
+  msgpackr-extract: false
   unrs-resolver: true
