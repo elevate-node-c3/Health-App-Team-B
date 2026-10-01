@@ -262,7 +262,7 @@ import {
   PlaceType,
   UserGender,
 } from '@common/enums';
-import { Appointment } from '@database';
+import { Appointment } from '@modules/appointments/appointment.entity';
 
 export async function seedDoctorsModule(
   dataSource: DataSource,
@@ -730,23 +730,27 @@ export async function seedDoctorsModule(
    * 09:30 -> 10:00
    */
 
-  const appointment1 = appointmentRepo.create({
-    user: {
-      id: USER_ID,
-    } as any,
+const appointment1 = appointmentRepo.create({
+  user: {
+    id: USER_ID,
+  } as any,
 
-    doctor: targetDoctorClinic.doctor,
+  doctor: targetDoctorClinic.doctor,
 
-    doctorClinic: targetDoctorClinic,
+  doctorClinic: targetDoctorClinic,
 
-    appointmentDate,
+  appointmentDate,
 
-    startTime: '09:30',
+  startTime: '09:30',
 
-    endTime: '10:00',
+  endTime: '10:00',
 
-    status: AppointmentStatus.CONFIRMED,
-  });
+  startsAt: new Date(`${appointmentDate}T09:30:00+03:00`),
+
+  endsAt: new Date(`${appointmentDate}T10:00:00+03:00`),
+
+  status: AppointmentStatus.CONFIRMED,
+});
 
   await appointmentRepo.save(appointment1);
 
@@ -756,23 +760,27 @@ export async function seedDoctorsModule(
    * 10:30 -> 11:00
    */
 
-  const appointment2 = appointmentRepo.create({
-    user: {
-      id: USER_ID,
-    } as any,
+const appointment2 = appointmentRepo.create({
+  user: {
+    id: USER_ID,
+  } as any,
 
-    doctor: targetDoctorClinic.doctor,
+  doctor: targetDoctorClinic.doctor,
 
-    doctorClinic: targetDoctorClinic,
+  doctorClinic: targetDoctorClinic,
 
-    appointmentDate,
+  appointmentDate,
 
-    startTime: '10:30',
+  startTime: '10:30',
 
-    endTime: '11:00',
+  endTime: '11:00',
 
-    status: AppointmentStatus.CONFIRMED,
-  });
+  startsAt: new Date(`${appointmentDate}T10:30:00+03:00`),
+
+  endsAt: new Date(`${appointmentDate}T11:00:00+03:00`),
+
+  status: AppointmentStatus.CONFIRMED,
+});
 
   await appointmentRepo.save(appointment2);
 
