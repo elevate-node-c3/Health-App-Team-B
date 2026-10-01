@@ -26,6 +26,7 @@ import {
   RESCHEDULE_WINDOW_MS,
 } from './policies/policy.constant';
 import { FakeRefundProvider } from './refunds/fake-refund.provider';
+import { HoldDto } from './dto/hold.dto';
 
 @Injectable()
 export class AppointmentsService {
@@ -39,6 +40,11 @@ export class AppointmentsService {
     private readonly dataSource: DataSource,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
+
+
+  async createNewAppointment(dataOfAppointment:HoldDto) {
+    return await this.appointmentRepository.createNewAppointment(dataOfAppointment)
+  }
 
   async previewCancel(userId: string, appointmentId: string) {
     const appointment = await this.appointmentRepository.findOwnedWithDetails(appointmentId, userId);
@@ -370,4 +376,8 @@ export class AppointmentsService {
   private quoteKey(quoteId: string) {
     return `cancellation-quote:${quoteId}`;
   }
+
+
+
+
 }

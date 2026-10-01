@@ -75,4 +75,8 @@ export class BaseRepository<T extends ObjectLiteral> {
       ...options,
     });
   }
+
+  public async delete(where: FindOptionsWhere<T>): Promise<void> {
+    await this.repository.delete(where);
+  }
 }

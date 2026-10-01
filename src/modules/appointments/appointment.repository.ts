@@ -7,6 +7,7 @@ import {
   DayOfWeek,
   DoctorClinicWorkingHour,
 } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
+import { HoldDto } from './dto/hold.dto';
 
 @Injectable()
 export class AppointmentRepository extends BaseRepository<Appointment> {
@@ -28,4 +29,14 @@ export class AppointmentRepository extends BaseRepository<Appointment> {
   findWorkingHour(doctorClinicId: string, dayOfWeek: DayOfWeek) {
     return this.workingHourRepo.findOne({ where: { doctorClinic: { id: doctorClinicId }, dayOfWeek } });
   }
+  
+  createNewAppointment(appointment:HoldDto){
+    return this.create(appointment)
+  }
+
 }
+
+
+
+
+

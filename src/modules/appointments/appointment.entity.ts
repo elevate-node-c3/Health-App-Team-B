@@ -68,7 +68,7 @@ export class Appointment {
   @Column({type: 'numeric', precision: 10, scale: 2, nullable: true}) // Assuming the amount is stored as a decimal with 2 decimal places
   paidAmount!: string | null;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true ,  unique: true })
   paymentId!: string | null;
 
     // true = the outcome came from the 2-minute grace quote, not from the live 24h check

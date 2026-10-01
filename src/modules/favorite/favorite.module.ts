@@ -5,7 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { FavoriteController } from './favorite.controller';
 import { FavoriteRepository } from './Favorite.repository';
 import { FavoriteService } from './favorite.service';
-import { MessagingModule } from '../../infrastructure/messaging/nessaging.module';
+import { MessagingModule } from '../../infrastructure/messaging/messaging.module';
 import { UsersModule } from '@modules/users';
 
 @Module({

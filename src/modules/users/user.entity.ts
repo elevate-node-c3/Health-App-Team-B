@@ -1,6 +1,6 @@
 import { UserGender } from '@common/enums/users/user-gender.enum';
 import { UserRole } from '@common/enums';
-import { SavedCard } from '@database/models/card/saveCard.entity';
+import { SavedCard } from '@modules/card/saveCard.entity';
 
 import {
   Entity,
@@ -56,6 +56,10 @@ export class User {
 
   @OneToMany(() => SavedCard, (savedCard) => savedCard.user)
   savedCards!: SavedCard[];
+
+
+  @Column({ nullable: true })
+  stripeCustomerId!: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -5,7 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './user.entity';
 import { UsersFactory } from './users.factory';
 import { UsersRepository } from './users.repository';
-import { SavedCard } from '@database/models/card/saveCard.entity';
+import { SavedCard } from '@modules/card/saveCard.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([User,SavedCard])],

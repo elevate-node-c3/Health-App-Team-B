@@ -3,9 +3,21 @@ import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.RMQ,
+    options: {
+      urls: ['amqp://localhost:5672'],
+      queue: 'notifications-queue',
+      noAck: true,
+    },
+  });
+
+  await app.startAllMicroservices();
 
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({
@@ -26,6 +38,7 @@ async function bootstrap() {
       displayRequestDuration: true,
     },
   });
+  
   app.use(cookieParser());
   
   await app.listen(process.env.PORT ?? 3000);

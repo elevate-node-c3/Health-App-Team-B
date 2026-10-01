@@ -42,4 +42,5 @@ export class UsersService {
     const updatedUser = await this.usersRepository.updateOne({ id }, updateData);
     return updatedUser;
   }
+  
 }

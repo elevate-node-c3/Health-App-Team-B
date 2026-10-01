@@ -1,4 +1,4 @@
-import { RabbitMQService } from '../../infrastructure/messaging/messaging.service';
+import { NotificationService } from '../../infrastructure/messaging/notification.service';
 import { DoctorsService } from '@modules/doctors';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
@@ -11,7 +11,7 @@ export class FavoriteService {
   constructor(
     private readonly favoriteRepository: FavoriteRepository,
     private readonly doctorsService: DoctorsService,
-    private readonly rabbitMQService: RabbitMQService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async create(userId: string, doctorDto: FavoriteDto) {
@@ -25,19 +25,20 @@ export class FavoriteService {
 
     if (isExist) throw new ConflictException('Favorite already exists');
 
-    const favorite = await this.favoriteRepository.create({
+
+    this.notificationService.emit('doctor.favorited', {
+      eventId: randomUUID(),
+      userId,
+      doctorId,
+    });
+
+    return await this.favoriteRepository.create({
       user: { id: userId },
       doctor: { id: doctorId },
     });
 
-    const deleted = await this.favoriteRepository.deleteByUserAndDoctor(userId, doctorId);
-    if (!deleted) throw new NotFoundException('Favorite not found');
-
-
-    return this.favoriteRepository.findMany(
-      { user: { id: userId } },
-      { relations: { doctor: true } },
-    );
+    
+     
   }
 
   async delete(userId: string, doctorDto: FavoriteDto) {
@@ -52,7 +53,7 @@ export class FavoriteService {
 
     await this.favoriteRepository.deleteByUserAndDoctor(userId, doctorId);
 
-    this.rabbitMQService.emit('doctor.unfavorited', {
+    this.notificationService.emit('doctor.unfavorited', {
       eventId: randomUUID(),
       userId,
       doctorId,

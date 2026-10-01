@@ -8,8 +8,20 @@ import { CatalogsModule } from './catalog/catalogs.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { FavoriteModule } from './favorite/favorite.module';
 import { AppointmentHoldsModule } from './appointment-holds/appointment-holds.module';
+import { PaymentModule } from './payment/payment.module';
 
-const modules = [AuthModule, CustomerModule, DoctorsModule, ClinicsModule, UsersModule, CatalogsModule,FavoriteModule, AppointmentsModule,AppointmentHoldsModule];
+const modules = [
+  AuthModule, 
+  CustomerModule, 
+  DoctorsModule, 
+  ClinicsModule,
+  UsersModule, 
+  CatalogsModule,
+  FavoriteModule, 
+  AppointmentsModule,
+  PaymentModule,
+  AppointmentHoldsModule
+];
 
 @Module({
   imports: modules,

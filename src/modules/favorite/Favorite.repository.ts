@@ -4,6 +4,7 @@ import { In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BaseRepository } from '@common';
 
+
 @Injectable()
 export class FavoriteRepository extends BaseRepository<Favorite> {
   constructor(@InjectRepository(Favorite) private readonly favoriteRepo: Repository<Favorite>) {
@@ -27,4 +28,7 @@ export class FavoriteRepository extends BaseRepository<Favorite> {
       doctor: { id: In(doctorIds) },
     });
   }
+
+
+  
 }
