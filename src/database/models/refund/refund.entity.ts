@@ -1,7 +1,8 @@
 import { RefundStatus } from "@common/enums";
 import { Appointment } from "@modules/appointments/appointment.entity";
-import { Column, CreateDateColumn, JoinColumn, OneToOne, PrimaryGeneratedColumn, RelationId, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, RelationId, UpdateDateColumn } from "typeorm";
 
+@Entity('refunds')
 export class Refund {
 
   @PrimaryGeneratedColumn('uuid')

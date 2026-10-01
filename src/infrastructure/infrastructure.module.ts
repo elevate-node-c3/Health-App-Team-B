@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from './database';
-import { RedisModule } from '@shared/modules/redis.module';
+import { AppCacheModule } from './cache';
 
 @Module({
-  imports: [DatabaseModule, RedisModule],
+  imports: [DatabaseModule, AppCacheModule],
 })
 export class InfrastructureModule {}
