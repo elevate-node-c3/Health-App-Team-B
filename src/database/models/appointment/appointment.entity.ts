@@ -8,11 +8,14 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Index,
+  OneToOne,
 } from 'typeorm';
+import type { Relation } from 'typeorm';
 import { DoctorClinic } from '../doctorClinic/doctoClinic.entity';
 import { AppointmentStatus } from '../../../common/enums/clinics/appointment.enum';
 import { User } from '@modules/users/user.entity';
 import { Doctor } from '@modules/doctors/doctor.entity';
+import { Prescription } from '../Prescription/Prescription.entity';
 
 @Entity('appointments')
 export class Appointment {
@@ -58,6 +61,9 @@ export class Appointment {
     default: AppointmentStatus.PENDING,
   })
   status!: AppointmentStatus;
+
+  @OneToOne(() => Prescription, (p) => p.appointment)
+  prescription?: Relation<Prescription>;
 
   @CreateDateColumn()
   createdAt!: Date;
