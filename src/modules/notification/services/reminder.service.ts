@@ -11,12 +11,7 @@ export class ReminderService {
     private readonly reminderQueue: Queue,
   ) {}
 
-  async scheduleAppointmentReminder(
-    userId: string,
-    appointmentId: string,
-    doctorName: string,
-    startsAt: string,
-  ) {
+  async scheduleAppointmentReminder(userId: string, appointmentId: string, doctorName: string, startsAt: string) {
     const appointmentTime = new Date(startsAt);
 
     const reminderTime = appointmentTime.getTime() - 60 * 60 * 1000;
@@ -24,9 +19,7 @@ export class ReminderService {
     const delay = reminderTime - Date.now();
 
     if (delay <= 0) {
-      this.logger.warn(
-        `Reminder time has already passed for appointment ${appointmentId}`,
-      );
+      this.logger.warn(`Reminder time has already passed for appointment ${appointmentId}`);
 
       return;
     }
@@ -43,17 +36,16 @@ export class ReminderService {
         doctorName,
         title,
         message,
+        startsAt: appointmentTime.toISOString(),
       },
       {
         delay,
-        jobId: `appointment-reminder-${appointmentId}`,
+        jobId: `appointment-reminder-${appointmentId}-${appointmentTime.getTime()}`,
         removeOnComplete: true,
         removeOnFail: false,
       },
     );
 
-    this.logger.log(
-      `Reminder scheduled for appointment ${appointmentId}`,
-    );
+    this.logger.log(`Reminder scheduled for appointment ${appointmentId}`);
   }
 }

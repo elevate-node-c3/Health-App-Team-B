@@ -27,6 +27,7 @@ import {
 } from './policies/policy.constant';
 import { FakeRefundProvider } from './refunds/fake-refund.provider';
 import { HoldDto } from './dto/hold.dto';
+import { NotificationService as RabbitMqPublisher } from '@infrastructure/messaging/notification.service';
 
 @Injectable()
 export class AppointmentsService {
@@ -38,12 +39,26 @@ export class AppointmentsService {
     private readonly refundProvider: FakeRefundProvider,
     private readonly eventEmitter: EventEmitter2,
     private readonly dataSource: DataSource,
+    private readonly rabbitMqPublisher: RabbitMqPublisher,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
 
+  async createNewAppointment(dataOfAppointment: HoldDto) {
+    return await this.appointmentRepository.createNewAppointment(dataOfAppointment);
+  }
 
-  async createNewAppointment(dataOfAppointment:HoldDto) {
-    return await this.appointmentRepository.createNewAppointment(dataOfAppointment)
+  async isReminderStillValid(appointmentId: string, userId: string, expectedStartsAt: string): Promise<boolean> {
+    const appointment = await this.appointmentRepository.findOwnedWithDetails(appointmentId, userId);
+
+    if (!appointment) return false;
+
+    if (appointment.status !== AppointmentStatus.CONFIRMED) {
+      return false;
+    }
+
+    const expectedTime = new Date(expectedStartsAt).getTime();
+
+    return Number.isFinite(expectedTime) && appointment.startsAt.getTime() === expectedTime;
   }
 
   async previewCancel(userId: string, appointmentId: string) {
@@ -196,6 +211,21 @@ export class AppointmentsService {
     if (!latest || latest.startsAt.getTime() !== newStartsAt.getTime()) {
       throw new ConflictException(PolicyRefusal.APPOINTMENT_CHANGED);
     }
+
+    void this.rabbitMqPublisher
+      .emit('appointment.rescheduled', {
+        eventId: `appointment.rescheduled:${appointment.id}:${newStartsAt.getTime()}`,
+        appointmentId: appointment.id,
+        userId,
+        doctorName: latest.doctor.fullName,
+        startsAt: latest.startsAt.toISOString(),
+      })
+      .catch((error) => {
+        this.logger.error(
+          'Failed to publish appointment.rescheduled',
+          error instanceof Error ? error.stack : String(error),
+        );
+      });
 
     return this.toRescheduleResponse(latest);
   }
@@ -376,8 +406,4 @@ export class AppointmentsService {
   private quoteKey(quoteId: string) {
     return `cancellation-quote:${quoteId}`;
   }
-
-
-
-
 }

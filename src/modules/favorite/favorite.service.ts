@@ -5,7 +5,6 @@ import { randomUUID } from 'crypto';
 import { FavoriteDto } from './dto/favorite.dto';
 import { FavoriteRepository } from './Favorite.repository';
 
-
 @Injectable()
 export class FavoriteService {
   constructor(
@@ -25,20 +24,22 @@ export class FavoriteService {
 
     if (isExist) throw new ConflictException('Favorite already exists');
 
-
-    this.notificationService.emit('doctor.favorited', {
-      eventId: randomUUID(),
-      userId,
-      doctorId,
-    });
-
-    return await this.favoriteRepository.create({
+    const favorite = await this.favoriteRepository.create({
       user: { id: userId },
       doctor: { id: doctorId },
     });
 
-    
-     
+    void this.notificationService
+      .emit('doctor.favorited', {
+        eventId: randomUUID(),
+        userId,
+        doctorId,
+      })
+      .catch((error) => {
+        console.error('Failed to publish doctor.favorited event', error);
+      });
+
+    return favorite;
   }
 
   async delete(userId: string, doctorDto: FavoriteDto) {
@@ -53,11 +54,15 @@ export class FavoriteService {
 
     await this.favoriteRepository.deleteByUserAndDoctor(userId, doctorId);
 
-    this.notificationService.emit('doctor.unfavorited', {
-      eventId: randomUUID(),
-      userId,
-      doctorId,
-    });
+    void this.notificationService
+      .emit('doctor.unfavorited', {
+        eventId: randomUUID(),
+        userId,
+        doctorId,
+      })
+      .catch((error) => {
+        console.error('Failed to publish doctor.unfavorited event', error);
+      });
   }
 
   async getAll(userId: string) {
