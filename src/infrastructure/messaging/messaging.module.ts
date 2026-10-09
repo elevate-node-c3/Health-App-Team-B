@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { NotificationService } from './notification.service';
-import { NotificationEventsController } from '../../modules/notification/notification-events.controller';
 
 @Module({
   imports: [
@@ -17,7 +16,7 @@ import { NotificationEventsController } from '../../modules/notification/notific
       },
     ]),
   ],
-   controllers: [NotificationEventsController],
+   controllers: [],
   providers: [NotificationService],
   exports: [NotificationService],
 })
