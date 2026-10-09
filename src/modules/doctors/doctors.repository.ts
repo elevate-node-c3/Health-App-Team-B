@@ -12,6 +12,7 @@ import {
 } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
 import { Appointment } from '@modules/appointments/appointment.entity';
 import { AppointmentHold, AppointmentHoldStatus } from '@modules/appointment-holds/appointment-hold.entity';
+import { DoctorSpecialization } from '@common/enums';
 
 @Injectable()
 export class DoctorsRepository extends BaseRepository<Doctor> {
@@ -365,4 +366,61 @@ export class DoctorsRepository extends BaseRepository<Doctor> {
       days: daysResult,
     };
   }
+
+  async getAvailability( specialty: DoctorSpecialization,date: string ) {
+    const doctors = await this.doctorRepo.find({
+      where: {
+        specialization: specialty,
+        isActive: true,
+      },
+      relations: {
+        doctorClinics: {
+          clinic: true,
+        },
+      },
+    });
+
+    const result = [];
+
+    for (const doctor of doctors) {
+      for (const doctorClinic of doctor.doctorClinics) {
+        if (!doctorClinic.isActive || !doctorClinic.clinic.isActive) {
+          continue;
+        }
+
+        const availability = await this.getDoctorAvailability(
+          doctor.id,
+          doctorClinic.clinicId,
+          date,
+          date,
+        );
+
+        if (!availability) continue;
+
+        const availableSlots = availability.days
+          .flatMap((day: any) => [
+            ...day.morning,
+            ...day.afternoon,
+            ...day.night,
+          ])
+          .filter((slot: any) => slot.status === 'available');
+
+        if (availableSlots.length === 0) continue;
+
+        result.push({
+          doctorId: doctor.id,
+          doctorName: doctor.fullName,
+          specialization: doctor.specialization,
+          clinicId: doctorClinic.clinicId,
+          clinicName: doctorClinic.clinic.name,
+          fee: Number(doctorClinic.fee),
+          date,
+          slots: availableSlots,
+        });
+      }
+    }
+
+    return result;
+  }
+
 }

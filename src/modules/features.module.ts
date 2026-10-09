@@ -9,6 +9,7 @@ import { AppointmentsModule } from './appointments/appointments.module';
 import { FavoriteModule } from './favorite/favorite.module';
 import { AppointmentHoldsModule } from './appointment-holds/appointment-holds.module';
 import { PaymentModule } from './payment/payment.module';
+import { RedisModule } from '@common/redis/redis.module';
 
 const modules = [
   AuthModule, 
@@ -20,7 +21,8 @@ const modules = [
   FavoriteModule, 
   AppointmentsModule,
   PaymentModule,
-  AppointmentHoldsModule
+  AppointmentHoldsModule,
+  RedisModule,
 ];
 
 @Module({

@@ -97,6 +97,8 @@ export class DoctorsService implements OnModuleInit {
     }
   }
 
+  
+
   removeFromIndex(entry: DoctorIndexEntry): void {
     this.doctorIndex.delete(entry.doctorId);
 
@@ -265,11 +267,20 @@ export class DoctorsService implements OnModuleInit {
   async getDoctorAvailability(doctorId: string, clinicId: string, from: string, to: string) {
     return this.doctorRepository.getDoctorAvailability(doctorId, clinicId, from, to);
   }
+
+
   async findOneById(id: string) {
     const doctor = await this.doctorRepository.getOne({ id });
     if (!doctor) throw new NotFoundException('Doctor not found');
     return doctor;
   }
+
+
+  async getAvailability( specialty: DoctorSpecialization,date: string ){
+    this.doctorRepository.getAvailability(specialty , date )
+  }
+
+
 }
 
 

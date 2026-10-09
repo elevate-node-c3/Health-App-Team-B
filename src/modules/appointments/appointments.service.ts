@@ -4,7 +4,7 @@ import type { Cache } from 'cache-manager';
 import { randomUUID } from 'crypto';
 import { DataSource, IsNull, QueryFailedError } from 'typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AppointmentStatus, CANCELLATION_TOAST, CancellationType, CancelledBy, RefundStatus } from '@common/enums';
+import { AppointmentStatus, CANCELLATION_TOAST, CancellationType, CancelledBy, DoctorSpecialization, RefundStatus } from '@common/enums';
 import { CancellationQuote } from '@common/constant/appointments/cancellation-quote.constant';
 import { Refund, RefundRepository } from '@database';
 import { DayOfWeek } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
@@ -27,6 +27,7 @@ import {
 } from './policies/policy.constant';
 import { FakeRefundProvider } from './refunds/fake-refund.provider';
 import { HoldDto } from './dto/hold.dto';
+
 
 @Injectable()
 export class AppointmentsService {
@@ -376,6 +377,12 @@ export class AppointmentsService {
   private quoteKey(quoteId: string) {
     return `cancellation-quote:${quoteId}`;
   }
+
+
+  async getAllAppointment(userId:string){
+    this.appointmentRepository.getAll({userId})
+  }
+
 
 
 
