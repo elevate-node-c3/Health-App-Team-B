@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
   TableInheritance,
   Index,
-  OneToMany
+  OneToMany,
 } from 'typeorm';
 
 @Entity('users')
@@ -57,9 +57,8 @@ export class User {
   @OneToMany(() => SavedCard, (savedCard) => savedCard.user)
   savedCards!: SavedCard[];
 
-
-  @Column({ nullable: true })
-  stripeCustomerId!: string | null;
+  @Column({ type: 'varchar', nullable: true })
+  stripeCustomerId?: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;

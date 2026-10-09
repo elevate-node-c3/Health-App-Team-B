@@ -9,9 +9,24 @@ import { UsersModule } from '@modules/users';
 import { DoctorClinicWorkingHour } from '@database/models/DoctorClinicWorkingHour/DoctorClinicWorkingHour/DoctorClinicWorkingHour.entity';
 import { FakeRefundProvider } from './refunds/fake-refund.provider';
 import { AppointmentEventsListener } from './listeners/appointment-events.listener';
+import { ClientsModule, Transport } from '@nestjs/microservices';
+import { NotificationService as RabbitMqPublisher } from '@infrastructure/messaging/notification.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Appointment, Refund, DoctorClinicWorkingHour]), UsersModule],
+  imports: [
+    TypeOrmModule.forFeature([Appointment, Refund, DoctorClinicWorkingHour]),
+    UsersModule,
+    ClientsModule.register([
+      {
+        name: 'NOTIFICATION-SERVICE',
+        transport: Transport.RMQ,
+        options: {
+          urls: ['amqp://localhost:5672'],
+          queue: 'notifications-queue',
+        },
+      },
+    ]),
+  ],
   controllers: [AppointmentsController],
   providers: [
     AppointmentsService,
@@ -19,6 +34,7 @@ import { AppointmentEventsListener } from './listeners/appointment-events.listen
     RefundRepository,
     FakeRefundProvider,
     AppointmentEventsListener,
+    RabbitMqPublisher
   ],
   exports: [AppointmentsService],
 })

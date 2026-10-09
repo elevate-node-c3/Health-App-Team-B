@@ -11,6 +11,6 @@ import { SavedCard } from '@modules/card/saveCard.entity';
   imports: [TypeOrmModule.forFeature([User,SavedCard])],
   controllers: [UsersController],
   providers: [UsersService, UsersFactory, UsersRepository],
-  exports: [UsersService],
+  exports: [UsersService,UsersRepository],
 })
 export class UsersModule {}

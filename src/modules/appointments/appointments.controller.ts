@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
-import { Auth, User } from '@common/decorators';
+import { Auth, User  } from '@common/decorators';
 import { AppointmentsService } from './appointments.service';
 import {
   AppointmentIdSchema,

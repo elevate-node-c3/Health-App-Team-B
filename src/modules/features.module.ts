@@ -8,7 +8,9 @@ import { CatalogsModule } from './catalog/catalogs.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { FavoriteModule } from './favorite/favorite.module';
 import { AppointmentHoldsModule } from './appointment-holds/appointment-holds.module';
-import { PaymentModule } from './payment/payment.module';
+// import { PaymentModule } from './payment/payment.module';
+import { MedicalQuestionsModule } from './medical-questions/medical-questions.module';
+import { NotificationModule } from './notification/notification.module';
 
 const modules = [
   AuthModule, 
@@ -19,8 +21,11 @@ const modules = [
   CatalogsModule,
   FavoriteModule, 
   AppointmentsModule,
-  PaymentModule,
-  AppointmentHoldsModule
+  //PaymentModule,
+  AppointmentHoldsModule,
+  MedicalQuestionsModule,
+  NotificationModule
+  
 ];
 
 @Module({

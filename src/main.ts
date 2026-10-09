@@ -38,9 +38,9 @@ async function bootstrap() {
       displayRequestDuration: true,
     },
   });
-  
+
   app.use(cookieParser());
-  
+
   await app.listen(process.env.PORT ?? 3000);
 }
 

@@ -22,6 +22,7 @@ import { CardsController } from './cards.controller';
   ],
   exports: [
     CardService,
+    SavedCardRepository
   ],
 })
 export class CardsModule {}

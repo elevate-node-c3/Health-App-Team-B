@@ -21,6 +21,6 @@ import { AppointmentHoldProcessor } from './appointment-hold.processor';
   ],
   controllers: [AppointmentHoldController],
   providers: [AppointmentHoldService, AppointmentHoldRepository,AppointmentHoldProcessor],
-  exports: [AppointmentHoldService],
+  exports: [AppointmentHoldService,AppointmentHoldRepository],
 })
 export class AppointmentHoldsModule {}
