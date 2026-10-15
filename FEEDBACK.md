@@ -1,7 +1,7 @@
 # Team B — Code Review Feedback (Project 2: DOCURA)
 
 **Reviewed:** `health-app/team-b` · 227 TypeScript files, 2 test spec files  
-**Standards Applied:** [`clean-code.md`](../../docs/standards/clean-code.md) · [`typescript.md`](../../docs/standards/typescript.md) · [`testing-jest.md`](../../docs/standards/testing-jest.md) · [`restful-api.md`](../../docs/standards/restful-api.md) · [DOCURA Requirements](../../docs/project-2-docura/requirements.md)
+**Standards Applied:** [`clean-code.md`](../../docs/standards/clean-code.md) · [`typescript.md`](../../docs/standards/typescript.md) · [`testing-jest.md`](../../docs/standards/testing-jest.md) · [`restful-api.md`](../../docs/standards/restful-api.md) · [DOCURA Requirements](../../docs/project-2-docura/requirements.md) · [Bootcamp Evaluation Rubric](https://developing-rumba-be2.notion.site/Elevate-Nodejs-Bootcamp-321a865666e2806f934cc3123376296c)
 
 ---
 
@@ -9,11 +9,12 @@
 
 Team B wrote a wide catalog of features with comprehensive domain models and BullMQ queues. The team implemented an innovative cancellation quote mechanism (`previewCancel`) with a 2-minute grace period in Redis to protect users against race conditions at the 24-hour cutoff, and properly tokenized credit cards without storing sensitive card details.
 
-However, the submission exhibits severe technical and functional deficits:
-1. **Practically Zero Automated Tests:** Out of 227 TypeScript files, only 2 spec files exist (`app.controller.spec.ts` and `token.service.spec.ts`), failing the core testing mandate.
-2. **Missing Feature:** Module 7.B (**Ask AI / AI Assistant**) is completely unbuilt.
-3. **Data Loss in Messaging:** The RabbitMQ microservice configuration uses `noAck: true`, dropping messages when consumers crash.
+However, the submission exhibits severe technical and functional deficits against the standards:
+1. **Practically Zero Automated Tests:** Out of 227 TypeScript files, only 2 spec files exist (`app.controller.spec.ts` and `appointment.service.spec.ts`), failing the core testing mandate (`JT-701`).
+2. **Missing Module:** Module 7.B (**Ask AI / AI Assistant**) is completely unbuilt.
+3. **Data Loss in Messaging:** The RabbitMQ microservice configuration uses `noAck: true`, dropping messages when consumers crash (`CC-504`).
 4. **Security & Boundary Hygiene:** Missing `ValidationPipe` whitelisting, hardcoded broker credentials, missing Helmet, and no `/api/v1` route prefix.
+5. **Missing Tooling Deliverables:** Missing `.env.example`, Dockerfile, and pre-commit hooks.
 
 | Area | Verdict | Details |
 | :--- | :---: | :--- |
@@ -22,6 +23,7 @@ However, the submission exhibits severe technical and functional deficits:
 | **Requirements Coverage** | **Partial** | Solid booking/cancellation flows, but AI Assistant is absent |
 | **Reliability & Messaging** | **Major Risk** | `noAck: true` on RabbitMQ microservice causes dropped events |
 | **Security & HTTP Hygiene** | **Needs Improvement** | No Helmet, unconfigured CORS, unvalidated payload properties |
+| **Total Deliverables Score** | **27 / 35** | **Grade: B (78.2%)** |
 
 ---
 
@@ -45,10 +47,10 @@ However, the submission exhibits severe technical and functional deficits:
 
 ## 3. Categorized Findings & Actionable Fixes
 
-### Critical Findings
+### 3.1. Critical Findings
 
 #### **CRIT-1 — Whole Repository — JT-701, JT-703 (critical): Near-total absence of automated tests.**
-Across 227 TypeScript files implementing financial holds, cancellations, payments, and authentication, only 2 test spec files exist (`app.controller.spec.ts` and `token.service.spec.ts`). Core business logic—such as cancellation refund calculations, slot hold expiration, and doctor availability—has zero test coverage.
+Across 227 TypeScript files implementing financial holds, cancellations, payments, and authentication, only 2 test spec files exist (`app.controller.spec.ts` and `appointment.service.spec.ts`). Core business logic—such as cancellation refund calculations, slot hold expiration, and doctor availability—has zero test coverage.
 
 **Fix:**
 Implement unit tests for all domain business rules. At minimum, write specs for:
@@ -58,7 +60,7 @@ Implement unit tests for all domain business rules. At minimum, write specs for:
 
 ---
 
-#### **CRIT-2 — `src/main.ts:11-18` — CC-808 (critical): `noAck: true` on RabbitMQ microservice enables silent message loss.**
+#### **CRIT-2 — `src/main.ts:11-18` — CC-504 (critical): `noAck: true` on RabbitMQ microservice enables silent message loss.**
 Setting `noAck: true` instructs the RabbitMQ broker to consider messages acknowledged the instant they are dispatched over the network. If the consumer worker crashes or throws an unhandled error mid-processing, the message is permanently lost.
 
 ```ts
@@ -101,7 +103,7 @@ Create `src/modules/assistant` with:
 
 ---
 
-### Major Findings
+### 3.2. Major Findings
 
 #### **MAJ-1 — `src/main.ts:22-26` — CC-206, RS-301 (major): Incomplete global ValidationPipe.**
 `main.ts` uses `StandardSchemaValidationPipe` with only `transform: true`. It lacks `whitelist: true` and `forbidNonWhitelisted: true`.
@@ -119,7 +121,9 @@ app.useGlobalPipes(
 );
 ```
 
-#### **MAJ-2 — `src/main.ts:8-45` — RS-006, RS-505 (major): Missing security middleware and API prefix.**
+---
+
+#### **MAJ-2 — `src/main.ts:8-45` — RS-006, RS-404, CC-406 (major): Missing security middleware and API prefix.**
 `main.ts` does not call `app.use(helmet())`, does not configure CORS, and does not prefix routes with `/api/v1`.
 **Fix:**
 ```ts
@@ -133,6 +137,8 @@ app.enableCors({
 });
 ```
 
+---
+
 #### **MAJ-3 — `src/main.ts:14` — CC-701, CC-702 (major): Hardcoded broker URL in bootstrap.**
 `urls: ['amqp://localhost:5672']` is hardcoded directly in `main.ts` rather than read from configuration.
 **Fix:**
@@ -142,9 +148,28 @@ urls: [configService.getOrThrow<string>('RABBITMQ_URL')],
 
 ---
 
-### Minor Findings
+#### **MAJ-4 — `src/modules/appointments/appointment.entity.ts:68` — CC-806, TS-104 (major): TypeORM numeric column typed as number without transformer.**
+```ts
+// Offending Code (src/modules/appointments/appointment.entity.ts:68):
+@Column({type: 'numeric', precision: 10, scale: 2, nullable: true})
+amount: number;
+```
+**Fix:**
+Provide a `ColumnNumericTransformer` so `amount` is parsed as a real number rather than raw string.
+
+---
+
+#### **MAJ-5 — Whole Repository — Deliverables Checklist Deficit:**
+- Missing `.env.example` in repo root.
+- Missing Dockerfile and `docker-compose.yml`.
+- Missing ESLint and Husky pre-commit hooks.
+
+---
+
+### 3.3. Minor Findings
 
 * **MIN-1 — `src/modules/appointments/appointments.service.ts:125, 359` — CC-806:** Using `Number(paid.toFixed(2))` performs floating-point conversion on monetary amounts. Storing integer piastres/cents avoids rounding drift.
+* **MIN-2 — `src/main.ts` — RS-001, RS-002:** Missing central `HttpExceptionFilter` and `TransformInterceptor`.
 
 ---
 
